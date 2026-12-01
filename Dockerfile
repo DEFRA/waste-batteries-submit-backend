@@ -17,11 +17,18 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 
 USER root
-# Add curl to template, CDP PLATFORM HEALTHCHECK REQUIREMENT
-RUN apt update && \
-    apt install curl -y && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+# curl is a CDP platform healthcheck requirement.
+# archive.ubuntu.com (HTTP) times out from the CI runners, so apt cannot see
+# the curl package. The Azure Ubuntu mirror serves the same suites over HTTPS.
+RUN set -eux; \
+    sed -i \
+      -e 's|http://archive.ubuntu.com/ubuntu/|https://azure.archive.ubuntu.com/ubuntu/|g' \
+      -e 's|http://security.ubuntu.com/ubuntu/|https://azure.archive.ubuntu.com/ubuntu/|g' \
+      /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update -o Acquire::Retries=5 \
+ && apt-get install -y --no-install-recommends curl \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/publish .
 USER $APP_UID
