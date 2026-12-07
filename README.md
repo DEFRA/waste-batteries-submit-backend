@@ -14,7 +14,7 @@ The target data model is the Compliance Scheme POM Submission page in the [waste
 
 ### Placed-on-market submission endpoints
 
-All requests expect a Defra ID bearer token. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
+All requests expect a Defra ID bearer token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept the obligations service token. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
 
 `POST /pom-submissions` creates one initial submission for one scheme, member, year and quarter. The response is `201 Created`, with `Location: /pom-submissions/{id}` and the stored submission as the body. Documents are stored in the `pom-submissions` collection. The submission and its outbox event commit or roll back in one transaction.
 
@@ -308,16 +308,16 @@ aws --no-cli-pager --endpoint-url http://localhost:4566 sqs purge-queue --queue-
 
 The backend requires a bearer token in the `Authorization` header for every endpoint
 except `/health`, `/openapi/v1.json`, and `/swagger`. A user sends a Defra ID access
-token. POM routes also accept a service token for `waste-batteries-obligations-be`.
-On CDP that token is an AWS STS web identity token whose audience is
-`waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
+token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept a service
+token for `waste-batteries-obligations-be`. Create, amend, and the batch upsert
+refuse that token. On CDP the service token is an AWS STS web identity token whose
+audience is `waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
 `CDP_JWT_OIDC_URL` and `CDP_JWT_JWKS_URI`. The signing-key request uses the CDP proxy.
 
 `POST /pom-submissions/upsert-batch` is the only route that also accepts an Entra
 access token. The caller must have the `admin` app role and `scp` of
-`Submissions.Write`. An ID token has no `scp` and is refused. Create, amend, get
-and list stay on Defra ID or the service token, including a later route that does
-not opt in. Set `Entra__MetadataAddress`, `Entra__Audience` (the Application ID URI)
+`Submissions.Write`. An ID token has no `scp` and is refused. Create and amend stay
+on Defra ID, including a later route that does not opt in. Set `Entra__MetadataAddress`, `Entra__Audience` (the Application ID URI)
 and `Entra__RequiredRole`. Leave `Entra` unset and the handler is not registered.
 Local development uses the Entra stub in `appsettings.Development.json`.
 `appsettings.Development.local.json` replaces it for real defradev and is not committed.

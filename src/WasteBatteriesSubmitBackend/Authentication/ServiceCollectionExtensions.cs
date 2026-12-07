@@ -162,11 +162,12 @@ public static class ServiceCollectionExtensions
                 policy.RequireAuthenticatedUser();
                 policy.AddRequirements(new AllowedServiceRequirement(), new DefraIdRequirement());
             })
+            // Upsert. Defra ID or an Entra caller with Submissions.Write. A service token fails.
             .AddPolicy(AuthPolicies.Entra, policy =>
             {
                 policy.AddAuthenticationSchemes(AuthSchemes.Selector);
                 policy.RequireAuthenticatedUser();
-                policy.AddRequirements(new AllowedServiceRequirement(), new EntraWriteRequirement());
+                policy.AddRequirements(new EntraWriteRequirement());
             });
 
         return services;

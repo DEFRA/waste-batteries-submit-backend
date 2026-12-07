@@ -28,7 +28,7 @@ public sealed class BearerSecuritySchemeTransformer : IOpenApiDocumentTransforme
             Type = SecuritySchemeType.Http,
             Scheme = "bearer",
             BearerFormat = "JWT",
-            Description = "Defra ID access token. POM routes also accept a waste-batteries-obligations-be service token. POST /pom-submissions/upsert-batch also accepts an Entra access token with the admin app role and Submissions.Write."
+            Description = "Defra ID access token. GET /pom-submissions and GET /pom-submissions/{id} also accept a waste-batteries-obligations-be service token. POST /pom-submissions/upsert-batch also accepts an Entra access token with the admin app role and Submissions.Write."
         };
 
         var requirement = new OpenApiSecurityRequirement();

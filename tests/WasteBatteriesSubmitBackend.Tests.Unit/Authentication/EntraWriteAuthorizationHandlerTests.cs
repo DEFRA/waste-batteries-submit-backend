@@ -22,6 +22,7 @@ public class EntraWriteAuthorizationHandlerTests
             Identity(AuthSchemes.Entra, role: "admin", scope: "Obligations.Read")));
         Assert.False(await Succeeds(handler, Identity(AuthSchemes.Entra, role: "admin")));
         Assert.False(await Succeeds(handler, Identity(AuthSchemes.Entra, scope: "Submissions.Write")));
+        Assert.False(await Succeeds(handler, Identity(ServiceAuthDefaults.Scheme)));
     }
 
     private static ClaimsIdentity Identity(string authenticationType, string? role = null, string? scope = null)

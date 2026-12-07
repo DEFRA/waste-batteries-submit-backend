@@ -4,7 +4,7 @@ using WasteBatteriesSubmitBackend.Config;
 
 namespace WasteBatteriesSubmitBackend.Authentication;
 
-// Marker. POM routes use this. An Entra caller fails. A service caller is decided separately.
+// Marker. The two POM GET routes. An Entra caller fails. A service caller is decided separately.
 public sealed class DefraIdRequirement : IAuthorizationRequirement;
 
 public sealed class DefraIdAuthorizationHandler(IOptionsMonitor<EntraConfig> entra)

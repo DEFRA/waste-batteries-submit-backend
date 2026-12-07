@@ -83,11 +83,35 @@ public sealed class BearerAuthenticationTests : IDisposable
     }
 
     [Fact]
-    public async Task Upsert_WithTheDevelopmentServiceToken_ReturnsTheResults()
+    public async Task Get_WithTheDevelopmentServiceToken_ReturnsThePage()
+    {
+        var response = await Send(HttpMethod.Get, ListPath, "local-obligations-to-submit");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Upsert_WithTheDevelopmentServiceToken_IsForbidden()
     {
         var response = await Send(HttpMethod.Post, UpsertPath, "local-obligations-to-submit", "[]");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_WithTheDevelopmentServiceToken_IsForbidden()
+    {
+        var response = await Send(HttpMethod.Post, "/pom-submissions", "local-obligations-to-submit", "{}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Patch_WithTheDevelopmentServiceToken_IsForbidden()
+    {
+        var response = await Send(HttpMethod.Patch, "/pom-submissions", "local-obligations-to-submit", "{}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
     [Fact]
@@ -217,7 +241,7 @@ public sealed class BearerAuthenticationTests : IDisposable
     }
 
     [Fact]
-    public async Task Upsert_WithAnAwsStsToken_DoesNotLogTheOtherHandlers()
+    public async Task Get_WithAnAwsStsToken_DoesNotLogTheOtherHandlers()
     {
         var logs = new LogCollector();
         using var factory = AwsFactory(logs, _key);
@@ -226,7 +250,9 @@ public sealed class BearerAuthenticationTests : IDisposable
             Token(
                 ServiceIssuer,
                 ServiceAudience,
-                subject: "arn:aws:iam::000000000000:role/" + AllowedService));
+                subject: "arn:aws:iam::000000000000:role/" + AllowedService),
+            HttpMethod.Get,
+            ListPath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         AssertOnlySchemeLogged(logs.Text(), ServiceAuthDefaults.Scheme);
@@ -238,12 +264,20 @@ public sealed class BearerAuthenticationTests : IDisposable
         _key.Rsa?.Dispose();
     }
 
-    private static async Task<HttpResponseMessage> Send(WebApplicationFactory<Program> factory, string token)
+    private static async Task<HttpResponseMessage> Send(
+        WebApplicationFactory<Program> factory,
+        string token,
+        HttpMethod? method = null,
+        string? path = null)
     {
         using var client = factory.CreateClient();
-        using var request = new HttpRequestMessage(HttpMethod.Post, UpsertPath);
+        using var request = new HttpRequestMessage(method ?? HttpMethod.Post, path ?? UpsertPath);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        request.Content = new StringContent("[]", Encoding.UTF8, "application/json");
+        if (request.Method == HttpMethod.Post)
+        {
+            request.Content = new StringContent("[]", Encoding.UTF8, "application/json");
+        }
+
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 

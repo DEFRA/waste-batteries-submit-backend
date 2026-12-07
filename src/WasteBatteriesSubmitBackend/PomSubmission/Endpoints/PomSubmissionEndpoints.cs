@@ -20,26 +20,28 @@ public static class PomSubmissionEndpoints
         var group = app.MapGroup(RoutePrefix)
             .WithTags("POM submissions");
 
+        // Defra ID only. The obligations service token is limited to the two GET routes.
         group.MapPost(string.Empty, Create)
-            .RequireAuthorization(ServiceAuthDefaults.Policy)
+            .RequireAuthorization()
             .WithName("CreatePomSubmission")
             .WithSummary("Create a placed-on-market submission")
             .ProducesValidationProblem();
 
         group.MapPatch(string.Empty, Amend)
-            .RequireAuthorization(ServiceAuthDefaults.Policy)
+            .RequireAuthorization()
             .WithName("AmendPomSubmission")
             .WithSummary("Amend the current placed-on-market submission")
             .ProducesValidationProblem();
 
-        // Defra ID, the obligations service token, or an Entra access token with the
-        // admin app role and Submissions.Write. This is the only Entra opt-in.
+        // Defra ID, or an Entra access token with the admin app role and Submissions.Write.
+        // A service token is refused. This is the only Entra opt-in.
         group.MapPost("/upsert-batch", UpsertBatch)
             .RequireAuthorization(AuthPolicies.Entra)
             .WithName("UpsertBatchPomSubmissions")
             .WithSummary("Create or amend a batch of placed-on-market submissions")
             .ProducesValidationProblem();
 
+        // Defra ID or the obligations service token. An Entra caller is refused.
         group.MapGet("/{id}", Get)
             .RequireAuthorization(ServiceAuthDefaults.Policy)
             .WithName("GetPomSubmission")
