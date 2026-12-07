@@ -51,13 +51,15 @@ public class PomSubmissionRequestTrimTests
     }
 
     [Fact]
-    public void Trimmed_WhenIdsAndTonnesAreNotCanonical_UsesTheStoredForm()
+    public void Trimmed_WhenIdsHaveSurroundingWhitespace_KeepsThePostedText()
     {
         // Arrange
+        var schemeOrgId = SamplePomSubmission.SchemeOrgId.ToUpperInvariant();
+        var memberOrgId = "Member/Org 9";
         var request = new PomSubmissionRequest
         {
-            SchemeOrgId = $"  {SamplePomSubmission.SchemeOrgId.ToUpperInvariant()}  ",
-            MemberOrgId = SamplePomSubmission.MemberOrgId.ToUpperInvariant(),
+            SchemeOrgId = $"  {schemeOrgId}  ",
+            MemberOrgId = $"\t{memberOrgId}\t",
             TonnageEntries =
             [
                 new TonnageEntryBase { Tonnes = "  012.500  " }
@@ -68,8 +70,8 @@ public class PomSubmissionRequestTrimTests
         var trimmed = request.Trimmed();
 
         // Assert
-        Assert.Equal(SamplePomSubmission.SchemeOrgId, trimmed.SchemeOrgId);
-        Assert.Equal(SamplePomSubmission.MemberOrgId, trimmed.MemberOrgId);
+        Assert.Equal(schemeOrgId, trimmed.SchemeOrgId);
+        Assert.Equal(memberOrgId, trimmed.MemberOrgId);
         Assert.Equal("12.500", Assert.Single(trimmed.TonnageEntries).Tonnes);
     }
 

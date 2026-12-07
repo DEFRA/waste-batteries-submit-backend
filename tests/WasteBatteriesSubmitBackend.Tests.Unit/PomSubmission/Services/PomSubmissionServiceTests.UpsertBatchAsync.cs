@@ -199,7 +199,7 @@ public partial class PomSubmissionServiceTests
     }
 
     [Fact]
-    public async Task UpsertBatchAsync_WhenThePostedIdUsesAnotherHexCase_AmendsTheCurrentRow()
+    public async Task UpsertBatchAsync_WhenThePostedIdUsesAnotherCase_CreatesASeparateRow()
     {
         // Arrange
         var repository = Substitute.For<IPomSubmissionRepository>();
@@ -212,10 +212,12 @@ public partial class PomSubmissionServiceTests
         AllowCreateMany(repository, session);
         var logger = new CapturingLogger<PomSubmissionService>();
         var service = Service(repository, logger, BatchUnitOfWork(session));
+        var schemeOrgId = SamplePomSubmission.SchemeOrgId.ToUpperInvariant();
+        var memberOrgId = SamplePomSubmission.MemberOrgId.ToUpperInvariant();
         var request = ValidRequest() with
         {
-            SchemeOrgId = SamplePomSubmission.SchemeOrgId.ToUpperInvariant(),
-            MemberOrgId = SamplePomSubmission.MemberOrgId.ToUpperInvariant()
+            SchemeOrgId = schemeOrgId,
+            MemberOrgId = memberOrgId
         };
 
         // Act
@@ -223,20 +225,20 @@ public partial class PomSubmissionServiceTests
 
         // Assert
         var result = Assert.Single(results);
-        Assert.Equal(PomSubmissionUpsertAction.Amended, result.Action);
+        Assert.Equal(PomSubmissionUpsertAction.Created, result.Action);
         Assert.Equal(0, result.RequestIndex);
-        Assert.Equal(PomSubmissionKey.From(ValidRequest()), KeyOf(result));
+        Assert.Equal(PomSubmissionKey.From(request), KeyOf(result));
         await repository.Received(1).FindCurrentAsync(
             Arg.Is<IReadOnlyCollection<PomSubmissionKey>>(keys =>
-                keys.Single() == PomSubmissionKey.From(ValidRequest())),
+                keys.Single() == PomSubmissionKey.From(request)),
             Arg.Any<CancellationToken>());
         await repository.Received(1).CreateManyAsync(
             session,
             Arg.Is<IReadOnlyList<PomSubmissionModel>>(saved =>
-                saved.Single().SchemeOrgId == SamplePomSubmission.SchemeOrgId
-                && saved.Single().MemberOrgId == SamplePomSubmission.MemberOrgId
-                && saved.Single().SupersedesSubmissionId == current.Id
-                && saved.Single().Version == current.Version + 1),
+                saved.Single().SchemeOrgId == schemeOrgId
+                && saved.Single().MemberOrgId == memberOrgId
+                && saved.Single().SupersedesSubmissionId == null
+                && saved.Single().Version == 1),
             Arg.Any<CancellationToken>());
     }
 
@@ -388,8 +390,8 @@ public partial class PomSubmissionServiceTests
         var service = Service(repository, logger);
         var repeated = ValidRequest() with
         {
-            SchemeOrgId = $"  {SamplePomSubmission.SchemeOrgId.ToUpperInvariant()}  ",
-            MemberOrgId = SamplePomSubmission.MemberOrgId.ToUpperInvariant()
+            SchemeOrgId = $"  {SamplePomSubmission.SchemeOrgId}  ",
+            MemberOrgId = $"  {SamplePomSubmission.MemberOrgId}  "
         };
 
         // Act
@@ -410,13 +412,13 @@ public partial class PomSubmissionServiceTests
     }
 
     [Fact]
-    public async Task UpsertBatchAsync_WhenTheKeysAreNotWellFormed_DoesNotTreatThemAsRepeated()
+    public async Task UpsertBatchAsync_WhenTheKeysAreBlank_DoesNotTreatThemAsRepeated()
     {
         // Arrange
         var repository = Substitute.For<IPomSubmissionRepository>();
         var logger = new CapturingLogger<PomSubmissionService>();
         var service = Service(repository, logger);
-        var request = ValidRequest() with { SchemeOrgId = "not-an-id" };
+        var request = ValidRequest() with { SchemeOrgId = "   " };
 
         // Act
         Task<IReadOnlyList<PomSubmissionUpsertResult>> Act() =>
@@ -435,8 +437,8 @@ public partial class PomSubmissionServiceTests
     }
 
     [Theory]
-    [InlineData("  not-an-id  ", SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
-    [InlineData(SamplePomSubmission.SchemeOrgId, "not-an-id", SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
+    [InlineData("   ", SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
+    [InlineData(SamplePomSubmission.SchemeOrgId, "   ", SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
     [InlineData(SamplePomSubmission.SchemeOrgId, SamplePomSubmission.MemberOrgId, 0, SamplePomSubmission.CompliancePeriodQuarter)]
     [InlineData(SamplePomSubmission.SchemeOrgId, SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, "   ")]
     public async Task UpsertBatchAsync_WhenTheKeyIsNotWellFormed_DoesNotLookItUp(
@@ -573,10 +575,7 @@ public partial class PomSubmissionServiceTests
         var logger = new CapturingLogger<PomSubmissionService>();
         var service = Service(repository, logger, BatchUnitOfWork(session), outbox);
         const string otherSchemeOrgId = "674a1b2c3d4e5f6789012349";
-        var sameSchemeAndYear = RequestFor(OtherMemberOrgId) with
-        {
-            SchemeOrgId = SamplePomSubmission.SchemeOrgId.ToUpperInvariant()
-        };
+        var sameSchemeAndYear = RequestFor(OtherMemberOrgId);
         var nextYear = ValidRequest() with
         {
             MemberOrgId = "674a1b2c3d4e5f6789012348",

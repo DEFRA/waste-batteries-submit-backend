@@ -1,6 +1,5 @@
 using FluentValidation;
 using FluentValidation.Results;
-using MongoDB.Bson;
 using WasteBatteriesSubmitBackend.Models;
 using WasteBatteriesSubmitBackend.Outbox;
 using WasteBatteriesSubmitBackend.PomSubmission.Models;
@@ -75,10 +74,10 @@ public partial class PomSubmissionService(
         }
     }
 
-    // The current-submission key can be read only when these fields are well formed.
+    // The current-submission key can be read only when these fields are present.
     private static bool CanLookUpCurrentSubmission(PomSubmissionRequest request) =>
-        ObjectId.TryParse(request.SchemeOrgId, out _)
-        && ObjectId.TryParse(request.MemberOrgId, out _)
+        !string.IsNullOrWhiteSpace(request.SchemeOrgId)
+        && !string.IsNullOrWhiteSpace(request.MemberOrgId)
         && CalendarYear.Contains(request.CompliancePeriodYear)
         && !string.IsNullOrWhiteSpace(request.CompliancePeriodQuarter);
 }

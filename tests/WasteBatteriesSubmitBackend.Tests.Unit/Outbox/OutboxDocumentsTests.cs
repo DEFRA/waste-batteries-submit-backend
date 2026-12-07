@@ -36,8 +36,8 @@ public class OutboxDocumentsTests
         Assert.False(document.Contains("additionalFields"));
         Assert.Equal(outboxEvent.Id, document["_id"].AsString);
         Assert.Equal(PomSubmissionOutboxEvent.PomSubmissionCreatedType, document["eventType"].AsString);
-        Assert.Equal(BsonType.ObjectId, document["schemeOrgId"].BsonType);
-        Assert.Equal(SamplePomSubmission.SchemeOrgId, document["schemeOrgId"].AsObjectId.ToString());
+        Assert.Equal(BsonType.String, document["schemeOrgId"].BsonType);
+        Assert.Equal(SamplePomSubmission.SchemeOrgId, document["schemeOrgId"].AsString);
         Assert.Equal(SamplePomSubmission.CompliancePeriodYear, document["compliancePeriodYear"].AsInt32);
         Assert.Equal("upload-1", document["batchRef"].AsString);
         Assert.False(document.Contains("sentAtUtc"));
