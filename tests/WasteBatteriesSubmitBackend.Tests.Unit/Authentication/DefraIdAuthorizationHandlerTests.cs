@@ -9,13 +9,24 @@ namespace WasteBatteriesSubmitBackend.Tests.Unit.Authentication;
 public class DefraIdAuthorizationHandlerTests
 {
     [Fact]
-    public async Task HandleAsync_AllowsADefraCallerAndRefusesEntra()
+    public async Task HandleAsync_AllowsADefraCallerAndRefusesEntraAndTheService()
     {
         var handler = new DefraIdAuthorizationHandler(Options(new EntraConfig()));
 
         Assert.True(await Succeeds(handler, new DefraIdRequirement(), Identity("Bearer")));
         Assert.False(await Succeeds(handler, new DefraIdRequirement(), Identity(AuthSchemes.Entra)));
+        Assert.False(await Succeeds(handler, new DefraIdRequirement(), Identity(ServiceAuthDefaults.Scheme)));
         Assert.False(await Succeeds(handler, new DefraIdRequirement(), new ClaimsIdentity()));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenServiceIsAllowed_LetsTheServiceThroughAndStillRefusesEntra()
+    {
+        var handler = new DefraIdAuthorizationHandler(Options(new EntraConfig()));
+        var requirement = new DefraIdRequirement(allowService: true);
+
+        Assert.True(await Succeeds(handler, requirement, Identity(ServiceAuthDefaults.Scheme)));
+        Assert.False(await Succeeds(handler, requirement, Identity(AuthSchemes.Entra)));
     }
 
     private static ClaimsIdentity Identity(string authenticationType) => new(authenticationType);
