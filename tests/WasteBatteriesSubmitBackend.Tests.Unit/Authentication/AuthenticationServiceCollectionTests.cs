@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -96,6 +97,43 @@ public class AuthenticationServiceCollectionTests
             _ = provider.GetRequiredService<IOptions<ServiceAuthConfig>>().Value);
 
         Assert.Contains("host environment is Development", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddAuthenticationAuthorization_ConfiguresTheEntraBearerScheme()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddAuthenticationAuthorization(Config(
+            ("Jwt:MetadataAddress", "https://idp.test/.well-known/openid-configuration"),
+            ("Jwt:Audience", "test-audience"),
+            ("Jwt:UserIdClaim", "sub"),
+            ("ServiceAuth:Mode", "Development"),
+            ("ServiceAuth:Audience", "waste-batteries-submit-backend"),
+            ("ServiceAuth:AllowedService", "waste-batteries-obligations-be"),
+            ("ServiceAuth:DevToken", "local-token"),
+            ("Entra:MetadataAddress", "https://login.microsoftonline.com/tenant/v2.0/.well-known/openid-configuration"),
+            ("Entra:Audience", "api://admin-panel"),
+            ("Entra:RequiredRole", "admin")), Host());
+        using var provider = services.BuildServiceProvider();
+
+        var options = provider
+            .GetRequiredService<IOptionsMonitor<JwtBearerOptions>>()
+            .Get(AuthSchemes.Entra);
+
+        Assert.Equal(
+            "https://login.microsoftonline.com/tenant/v2.0/.well-known/openid-configuration",
+            options.MetadataAddress);
+        Assert.Equal("api://admin-panel", options.Audience);
+        Assert.Contains("api://admin-panel", options.TokenValidationParameters.ValidAudiences!);
+
+        var unnamed = new JwtBearerOptions();
+        foreach (var configurer in provider.GetServices<IConfigureOptions<JwtBearerOptions>>())
+        {
+            configurer.Configure(unnamed);
+        }
+
+        Assert.NotEqual("api://admin-panel", unnamed.Audience);
     }
 
     private static IConfiguration Config(params (string Key, string Value)[] values) =>

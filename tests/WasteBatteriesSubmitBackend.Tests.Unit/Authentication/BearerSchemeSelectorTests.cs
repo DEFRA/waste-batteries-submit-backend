@@ -58,6 +58,38 @@ public class BearerSchemeSelectorTests
         Assert.Equal(AuthSchemes.DefraId, selected);
     }
 
+    [Fact]
+    public void Select_WhenTheEntraIssuerIsBlank_RoutesToDefraId()
+    {
+        var selected = BearerSchemeSelector.Select(
+            "Bearer " + Jwt("https://login.microsoftonline.com/tenant/v2.0"),
+            " ",
+            null,
+            null);
+
+        Assert.Equal(AuthSchemes.DefraId, selected);
+    }
+
+    [Fact]
+    public void Select_WhenTheTokenIssuerIsNotAUri_RoutesToDefraId()
+    {
+        var selected = BearerSchemeSelector.Select(
+            "Bearer " + Jwt("not-a-uri"),
+            EntraIssuer,
+            null,
+            null);
+
+        Assert.Equal(AuthSchemes.DefraId, selected);
+    }
+
+    [Fact]
+    public void Select_RoutesAMalformedBearerTokenToDefraId()
+    {
+        var selected = BearerSchemeSelector.Select("Bearer %%%.%%%.%%%", EntraIssuer, ServiceIssuer, null);
+
+        Assert.Equal(AuthSchemes.DefraId, selected);
+    }
+
     private static string Jwt(string issuer)
     {
         using var rsa = RSA.Create(2048);

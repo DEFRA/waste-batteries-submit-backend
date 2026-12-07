@@ -25,6 +25,23 @@ public class EntraWriteAuthorizationHandlerTests
         Assert.False(await Succeeds(handler, Identity(ServiceAuthDefaults.Scheme)));
     }
 
+    [Fact]
+    public async Task HandleAsync_TreatsATenantIdClaimAsAnEntraCaller()
+    {
+        var handler = new EntraWriteAuthorizationHandler(Options(new EntraConfig()));
+        var claims = new List<Claim>
+        {
+            new("tid", "tenant"),
+            new(EntraConfig.RoleClaim, "admin"),
+            new("scp", "Submissions.Write")
+        };
+
+        Assert.True(await Succeeds(handler, new ClaimsIdentity(claims, "Bearer")));
+
+        claims.RemoveAt(2);
+        Assert.False(await Succeeds(handler, new ClaimsIdentity(claims, "Bearer")));
+    }
+
     private static ClaimsIdentity Identity(string authenticationType, string? role = null, string? scope = null)
     {
         var claims = new List<Claim>();
