@@ -8,6 +8,7 @@
       "applicationUrl": "http://localhost:8086",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
+        "LOCAL_CONFIG": "appsettings.Development.local.json",
         "Mongo__DatabaseUri": "mongodb://127.0.0.1:27017/?directConnection=true",
         "Mongo__DatabaseName": "waste-batteries-submit-backend",
         "AWS_ACCESS_KEY_ID": "test",

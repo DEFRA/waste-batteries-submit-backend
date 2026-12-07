@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using WasteBatteriesSubmitBackend.Authentication;
 using WasteBatteriesSubmitBackend.Models;
 using WasteBatteriesSubmitBackend.PomSubmission.Models;
 using WasteBatteriesSubmitBackend.PomSubmission.Models.Requests;
@@ -20,26 +21,33 @@ public static class PomSubmissionEndpoints
             .WithTags("POM submissions");
 
         group.MapPost(string.Empty, Create)
+            .RequireAuthorization(ServiceAuthDefaults.Policy)
             .WithName("CreatePomSubmission")
             .WithSummary("Create a placed-on-market submission")
             .ProducesValidationProblem();
 
         group.MapPatch(string.Empty, Amend)
+            .RequireAuthorization(ServiceAuthDefaults.Policy)
             .WithName("AmendPomSubmission")
             .WithSummary("Amend the current placed-on-market submission")
             .ProducesValidationProblem();
 
+        // Defra ID, the obligations service token, or an Entra access token with the
+        // admin app role and Submissions.Write. This is the only Entra opt-in.
         group.MapPost("/upsert-batch", UpsertBatch)
+            .RequireAuthorization(AuthPolicies.Entra)
             .WithName("UpsertBatchPomSubmissions")
             .WithSummary("Create or amend a batch of placed-on-market submissions")
             .ProducesValidationProblem();
 
         group.MapGet("/{id}", Get)
+            .RequireAuthorization(ServiceAuthDefaults.Policy)
             .WithName("GetPomSubmission")
             .WithSummary("Get a placed-on-market submission")
             .ProducesValidationProblem();
 
         group.MapGet(string.Empty, GetList)
+            .RequireAuthorization(ServiceAuthDefaults.Policy)
             .WithName("GetPomSubmissions")
             .WithSummary("List placed-on-market submissions")
             .ProducesValidationProblem();

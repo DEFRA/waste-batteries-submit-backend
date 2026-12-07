@@ -44,30 +44,36 @@ public static class TestAuthentication
                 options.DefaultChallengeScheme = Scheme;
             });
 
-            // POM routes name Defra ID and the service scheme. The test user is a third scheme.
+            // POM routes authenticate through the selector. The test user is a separate scheme.
             services.PostConfigure<AuthorizationOptions>(options =>
             {
-                var policy = options.GetPolicy(ServiceAuthDefaults.Policy);
-                if (policy is null)
-                {
-                    return;
-                }
-
-                var builder = new AuthorizationPolicyBuilder();
-                foreach (var scheme in policy.AuthenticationSchemes)
-                {
-                    builder.AddAuthenticationSchemes(scheme);
-                }
-
-                builder.AddAuthenticationSchemes(Scheme);
-                foreach (var requirement in policy.Requirements)
-                {
-                    builder.AddRequirements(requirement);
-                }
-
-                options.AddPolicy(ServiceAuthDefaults.Policy, builder.Build());
+                AddTestScheme(options, ServiceAuthDefaults.Policy);
+                AddTestScheme(options, AuthPolicies.Entra);
             });
         });
+    }
+
+    private static void AddTestScheme(AuthorizationOptions options, string policyName)
+    {
+        var policy = options.GetPolicy(policyName);
+        if (policy is null)
+        {
+            return;
+        }
+
+        var builder = new AuthorizationPolicyBuilder();
+        foreach (var scheme in policy.AuthenticationSchemes)
+        {
+            builder.AddAuthenticationSchemes(scheme);
+        }
+
+        builder.AddAuthenticationSchemes(Scheme);
+        foreach (var requirement in policy.Requirements)
+        {
+            builder.AddRequirements(requirement);
+        }
+
+        options.AddPolicy(policyName, builder.Build());
     }
 
     public static HttpClient CreateAuthenticatedClient<TProgram>(this WebApplicationFactory<TProgram> factory)

@@ -14,7 +14,7 @@ The target data model is the Compliance Scheme POM Submission page in the [waste
 
 ### Placed-on-market submission endpoints
 
-All requests expect a Defra ID bearer token.
+All requests expect a Defra ID bearer token. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
 
 `POST /pom-submissions` creates one initial submission for one scheme, member, year and quarter. The response is `201 Created`, with `Location: /pom-submissions/{id}` and the stored submission as the body. Documents are stored in the `pom-submissions` collection. The submission and its outbox event commit or roll back in one transaction.
 
@@ -312,6 +312,16 @@ token. POM routes also accept a service token for `waste-batteries-obligations-b
 On CDP that token is an AWS STS web identity token whose audience is
 `waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
 `CDP_JWT_OIDC_URL` and `CDP_JWT_JWKS_URI`. The signing-key request uses the CDP proxy.
+
+`POST /pom-submissions/upsert-batch` is the only route that also accepts an Entra
+access token. The caller must have the `admin` app role and `scp` of
+`Submissions.Write`. An ID token has no `scp` and is refused. Create, amend, get
+and list stay on Defra ID or the service token, including a later route that does
+not opt in. Set `Entra__MetadataAddress`, `Entra__Audience` (the Application ID URI)
+and `Entra__RequiredRole`. Leave `Entra` unset and the handler is not registered.
+Local development uses the Entra stub in `appsettings.Development.json`.
+`appsettings.Development.local.json` replaces it for real defradev and is not committed.
+`HTTP_PROXY` is used for the Entra signing-key request when it is set.
 
 Outside Production, Swagger UI is available at `/swagger` and the OpenAPI
 document is available at `/openapi/v1.json`. Set `Swagger:Enabled` to `true`
