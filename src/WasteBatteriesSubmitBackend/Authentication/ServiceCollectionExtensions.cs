@@ -134,7 +134,6 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IAuthorizationHandler, AllowedServiceHandler>();
         services.AddSingleton<IAuthorizationHandler, DefraIdAuthorizationHandler>();
-        services.AddSingleton<IAuthorizationHandler, DefraIdUserAuthorizationHandler>();
         services.AddSingleton<IAuthorizationHandler, EntraWriteAuthorizationHandler>();
 
         // The middleware authenticates the default scheme before authorization. That has to be
@@ -149,18 +148,20 @@ public static class ServiceCollectionExtensions
 
         // Defra ID users are the default and the fallback. A new route refuses an Entra token
         // and a service token until it opts in.
-        var defraIdUser = new AuthorizationPolicyBuilder()
+        var defraId = new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
-            .AddRequirements(new DefraIdUserRequirement())
+            .AddRequirements(new DefraIdRequirement())
             .Build();
         services.AddAuthorizationBuilder()
-            .SetDefaultPolicy(defraIdUser)
-            .SetFallbackPolicy(defraIdUser)
+            .SetDefaultPolicy(defraId)
+            .SetFallbackPolicy(defraId)
             .AddPolicy(ServiceAuthDefaults.Policy, policy =>
             {
                 policy.AddAuthenticationSchemes(AuthSchemes.Selector);
                 policy.RequireAuthenticatedUser();
-                policy.AddRequirements(new AllowedServiceRequirement(), new DefraIdRequirement());
+                policy.AddRequirements(
+                    new AllowedServiceRequirement(),
+                    new DefraIdRequirement(allowService: true));
             })
             // Upsert. Defra ID or an Entra caller with Submissions.Write. A service token fails.
             .AddPolicy(AuthPolicies.Entra, policy =>
