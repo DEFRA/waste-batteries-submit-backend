@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace WasteBatteriesSubmitBackend.Utils.Correlation;
 
-// The id that ties this request's logs, outgoing calls, and outbox events together.
+// The id that ties this request's logs and outgoing calls together.
 // The trace header wins when the caller sent one. Otherwise the current activity trace id
 // is used, and a new id is created only when there is no activity either.
 // The chosen id is stored on the request so header propagation and the log enricher see it.
