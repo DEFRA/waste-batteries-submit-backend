@@ -107,8 +107,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static string? CdpEnvironmentName() => Environment.GetEnvironmentVariable("ENVIRONMENT");
-
     [ExcludeFromCodeCoverage]
     private sealed class ServiceAuthConfigValidator(IHostEnvironment environment) : IValidateOptions<ServiceAuthConfig>
     {
@@ -117,6 +115,8 @@ public static class ServiceCollectionExtensions
             var error = options.ValidationError(environment.EnvironmentName, CdpEnvironmentName());
             return error is null ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(error);
         }
+
+        private static string? CdpEnvironmentName() => Environment.GetEnvironmentVariable("ENVIRONMENT");
     }
 }
 
