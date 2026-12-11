@@ -8,6 +8,10 @@ namespace WasteBatteriesSubmitBackend.Utils.Http;
 public class ProxyHttpMessageHandler : HttpClientHandler
 {
     [ExcludeFromCodeCoverage]
+    public static ProxyHttpMessageHandler Create(ILoggerFactory loggerFactory) =>
+        new(loggerFactory.CreateLogger<ProxyHttpMessageHandler>());
+
+    [ExcludeFromCodeCoverage]
     public ProxyHttpMessageHandler(ILogger<ProxyHttpMessageHandler> logger)
     {
         var proxyUri = Environment.GetEnvironmentVariable("HTTP_PROXY");

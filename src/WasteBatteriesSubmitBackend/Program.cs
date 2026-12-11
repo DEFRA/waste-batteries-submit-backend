@@ -4,6 +4,8 @@ using WasteBatteriesSubmitBackend.Authentication;
 using WasteBatteriesSubmitBackend.Endpoints;
 using WasteBatteriesSubmitBackend.Example;
 using WasteBatteriesSubmitBackend.ExampleData;
+using Swashbuckle.AspNetCore.SwaggerUI;
+using WasteBatteriesSubmitBackend.Config;
 using WasteBatteriesSubmitBackend.OpenApi;
 using WasteBatteriesSubmitBackend.PomSubmission;
 using WasteBatteriesSubmitBackend.PomSubmission.Endpoints;
@@ -41,6 +43,14 @@ static WebApplication BuildApp(string[] args)
 static void ConfigureHost(WebApplicationBuilder builder)
 {
     HostingActivity.Listen();
+    // Optional machine-local settings, such as real Entra instead of the stub.
+    // launchSettings sets LOCAL_CONFIG. Tests do not, so they keep the stub.
+    var localConfig = Environment.GetEnvironmentVariable("LOCAL_CONFIG");
+    if (!string.IsNullOrWhiteSpace(localConfig))
+    {
+        builder.Configuration.AddJsonFile(localConfig, optional: true, reloadOnChange: true);
+    }
+
     builder.Host.UseSerilog(CdpLogging.Configuration);
 }
 
@@ -103,6 +113,19 @@ static void ConfigureMiddleware(WebApplication app)
     // as problem details. Check that /health, Swagger UI, and the JWT challenge still
     // return their own responses, because status-code pages only fill an empty body.
     app.UseHeaderPropagation();
+    // Swagger UI is middleware, not an endpoint, so the fallback policy would challenge it.
+    // This branch answers /swagger and does not continue into authentication.
+    if (SwaggerUiGating.ShouldEnableSwaggerUi(app.Environment, app.Configuration))
+    {
+        app.UseWhen(
+            context => context.Request.Path.StartsWithSegments("/swagger"),
+            branch => branch.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/openapi/v1.json", BearerSecuritySchemeTransformer.DocumentTitle);
+                options.RoutePrefix = "swagger";
+            }));
+    }
+
     app.UseAuthentication();
     app.UseAuthorization();
 }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Diagnostics.CodeAnalysis;
@@ -93,15 +94,81 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ServiceJwtBearerConfigurer>();
         }
 
+        var entraSection = configuration.GetSection(EntraConfig.SectionName);
+        services.AddSingleton<IValidateOptions<EntraConfig>, EntraConfigValidator>();
+        services
+            .AddOptions<EntraConfig>()
+            .Bind(entraSection)
+            .ValidateOnStart();
+        var entra = entraSection.Get<EntraConfig>() ?? new EntraConfig();
+        var entraIssuer = entra.IsConfigured ? entra.ResolvedIssuer() : null;
+
+        authentication.AddPolicyScheme(
+            AuthSchemes.Selector,
+            "Defra ID, service, or Entra ID",
+            options =>
+            {
+                // Read on the request. One handler then checks the signature. The others do not run.
+                options.ForwardDefaultSelector = context =>
+                {
+                    var entra = context.RequestServices.GetRequiredService<IOptionsMonitor<EntraConfig>>().CurrentValue;
+                    var serviceAuth = context.RequestServices
+                        .GetRequiredService<IOptionsMonitor<ServiceAuthConfig>>()
+                        .CurrentValue;
+                    return BearerSchemeSelector.Select(
+                        context.Request.Headers.Authorization.ToString(),
+                        entra.IsConfigured ? entra.ResolvedIssuer() : null,
+                        serviceAuth.IsDevelopment ? null : serviceAuth.Issuer,
+                        serviceAuth.IsDevelopment ? serviceAuth.DevToken : null);
+                };
+            });
+
+        if (entraIssuer is not null)
+        {
+            // Signing keys are on login.microsoftonline.com, outside the VPC. The configurer
+            // sends that request through the platform proxy. Options are built lazily, so this
+            // does not call Entra at startup.
+            authentication.AddJwtBearer(AuthSchemes.Entra, _ => { });
+            services.AddSingleton<IConfigureOptions<JwtBearerOptions>, EntraJwtBearerConfigurer>();
+        }
+
         services.AddSingleton<IAuthorizationHandler, AllowedServiceHandler>();
+        services.AddSingleton<IAuthorizationHandler, DefraIdAuthorizationHandler>();
+        services.AddSingleton<IAuthorizationHandler, EntraWriteAuthorizationHandler>();
+
+        // The middleware authenticates the default scheme before authorization. That has to be
+        // the selector, or the Defra ID handler also validates every Entra and service token.
+        services.PostConfigure<AuthenticationOptions>(options =>
+        {
+            options.DefaultScheme = AuthSchemes.Selector;
+            options.DefaultAuthenticateScheme = AuthSchemes.Selector;
+            options.DefaultChallengeScheme = AuthSchemes.Selector;
+            options.DefaultForbidScheme = AuthSchemes.Selector;
+        });
+
+        // Defra ID users are the default and the fallback. A new route refuses an Entra token
+        // and a service token until it opts in.
+        var defraId = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .AddRequirements(new DefraIdRequirement())
+            .Build();
         services.AddAuthorizationBuilder()
+            .SetDefaultPolicy(defraId)
+            .SetFallbackPolicy(defraId)
             .AddPolicy(ServiceAuthDefaults.Policy, policy =>
             {
-                policy.AddAuthenticationSchemes(
-                    JwtBearerDefaults.AuthenticationScheme,
-                    ServiceAuthDefaults.Scheme);
+                policy.AddAuthenticationSchemes(AuthSchemes.Selector);
                 policy.RequireAuthenticatedUser();
-                policy.AddRequirements(new AllowedServiceRequirement());
+                policy.AddRequirements(
+                    new AllowedServiceRequirement(),
+                    new DefraIdRequirement(allowService: true));
+            })
+            // Upsert. Defra ID or an Entra caller with Submissions.Write. A service token fails.
+            .AddPolicy(AuthPolicies.Entra, policy =>
+            {
+                policy.AddAuthenticationSchemes(AuthSchemes.Selector);
+                policy.RequireAuthenticatedUser();
+                policy.AddRequirements(new EntraWriteRequirement());
             });
 
         return services;
@@ -115,6 +182,16 @@ public static class ServiceCollectionExtensions
         public ValidateOptionsResult Validate(string? name, ServiceAuthConfig options)
         {
             var error = options.ValidationError(environment.EnvironmentName, CdpEnvironmentName());
+            return error is null ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(error);
+        }
+    }
+
+    [ExcludeFromCodeCoverage]
+    private sealed class EntraConfigValidator : IValidateOptions<EntraConfig>
+    {
+        public ValidateOptionsResult Validate(string? name, EntraConfig options)
+        {
+            var error = options.ValidationError();
             return error is null ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(error);
         }
     }
@@ -155,6 +232,42 @@ internal sealed class ServiceJwtBearerConfigurer(
             ValidateLifetime = true,
             NameClaimType = "sub",
             ValidAlgorithms = ["RS256", "ES384"]
+        };
+    }
+}
+
+internal sealed class EntraJwtBearerConfigurer(
+    IOptions<EntraConfig> entra,
+    IOptions<JwtConfig> jwt,
+    ILoggerFactory loggerFactory) : IConfigureNamedOptions<JwtBearerOptions>
+{
+    public void Configure(JwtBearerOptions options) => Configure(Options.DefaultName, options);
+
+    public void Configure(string? name, JwtBearerOptions options)
+    {
+        if (!string.Equals(name, AuthSchemes.Entra, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var config = entra.Value;
+        options.MetadataAddress = config.MetadataAddress;
+        options.Audience = config.Audience;
+        options.RequireHttpsMetadata = config.RequireHttpsMetadata;
+        options.MapInboundClaims = false;
+        options.RefreshOnIssuerKeyNotFound = true;
+        options.AutomaticRefreshInterval = jwt.Value.AutomaticRefreshInterval;
+        options.RefreshInterval = jwt.Value.RefreshInterval;
+        options.BackchannelHttpHandler = ProxyHttpMessageHandler.Create(loggerFactory);
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidAudiences = config.AcceptedAudiences(),
+            ValidateIssuerSigningKey = true,
+            ValidateLifetime = true,
+            NameClaimType = EntraConfig.UserIdClaim,
+            RoleClaimType = EntraConfig.RoleClaim
         };
     }
 }

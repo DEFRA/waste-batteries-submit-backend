@@ -1,4 +1,3 @@
-using Swashbuckle.AspNetCore.SwaggerUI;
 using System.Diagnostics.CodeAnalysis;
 using WasteBatteriesSubmitBackend.Config;
 
@@ -13,12 +12,6 @@ public static class WebApplicationExtensions
 
         if (SwaggerUiGating.ShouldEnableSwaggerUi(app.Environment, app.Configuration))
         {
-            app.UseSwaggerUI(options =>
-            {
-                options.SwaggerEndpoint("/openapi/v1.json", BearerSecuritySchemeTransformer.DocumentTitle);
-                options.RoutePrefix = "swagger";
-            });
-
             app.MapGet("/", () => Results.Redirect("/swagger"))
                 .AllowAnonymous()
                 .ExcludeFromDescription();
