@@ -1,4 +1,3 @@
-using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 using WasteBatteriesSubmitBackend.Outbox;
 
@@ -23,7 +22,6 @@ public sealed class PomSubmissionOutboxEvent : OutboxEvent
         PomSubmissionSavedType
     ];
 
-    [BsonRepresentation(BsonType.ObjectId)]
     public required string SchemeOrgId { get; init; }
 
     public int CompliancePeriodYear { get; init; }

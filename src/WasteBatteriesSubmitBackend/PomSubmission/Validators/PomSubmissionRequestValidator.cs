@@ -1,5 +1,4 @@
 using FluentValidation;
-using MongoDB.Bson;
 using System.Globalization;
 using WasteBatteriesSubmitBackend.PomSubmission.Models;
 using WasteBatteriesSubmitBackend.PomSubmission.Models.Requests;
@@ -17,13 +16,9 @@ public sealed class PomSubmissionRequestValidator : AbstractValidator<PomSubmiss
         // Stop after the first failure on a field. A missing value must not also report a format error.
         RuleLevelCascadeMode = CascadeMode.Stop;
 
-        Required(RuleFor(request => request.SchemeOrgId))
-            .Must(BeAnObjectId)
-            .WithMessage(PomSubmissionValidationMessages.SchemeOrgIdObjectId);
+        Required(RuleFor(request => request.SchemeOrgId));
 
-        Required(RuleFor(request => request.MemberOrgId))
-            .Must(BeAnObjectId)
-            .WithMessage(PomSubmissionValidationMessages.MemberOrgIdObjectId);
+        Required(RuleFor(request => request.MemberOrgId));
 
         Required(RuleFor(request => request.MemberName));
 
@@ -89,8 +84,6 @@ public sealed class PomSubmissionRequestValidator : AbstractValidator<PomSubmiss
     private static IRuleBuilderOptions<T, string> Required<T>(IRuleBuilder<T, string> rule) =>
         rule.Must(value => !string.IsNullOrWhiteSpace(value))
             .WithMessage(PomSubmissionValidationMessages.Required);
-
-    private static bool BeAnObjectId(string? value) => ObjectId.TryParse(value, out _);
 
     private static bool YearInBprnMatchesCompliancePeriod(PomSubmissionRequest request)
     {

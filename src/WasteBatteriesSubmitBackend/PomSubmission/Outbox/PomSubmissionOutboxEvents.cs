@@ -1,4 +1,3 @@
-using MongoDB.Bson;
 using WasteBatteriesSubmitBackend.Outbox;
 
 namespace WasteBatteriesSubmitBackend.PomSubmission.Outbox;
@@ -24,8 +23,7 @@ public static class PomSubmissionOutboxEvents
         var groups = new Dictionary<(string SchemeId, int Year), (bool Created, bool Amended)>();
         foreach (var (schemeOrgId, year, amended) in saved)
         {
-            // ObjectId text is canonical, so a different hex case is the same scheme.
-            var schemeId = ObjectId.Parse(schemeOrgId).ToString();
+            var schemeId = schemeOrgId;
             var key = (schemeId, year);
             if (!groups.TryGetValue(key, out var flags))
             {

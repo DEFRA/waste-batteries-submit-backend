@@ -105,8 +105,8 @@ public partial class PomSubmissionEndpointsTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problem);
-        Assert.Contains("schemeOrgId must be an ObjectId.", problem.Errors["SchemeOrgId"]);
-        Assert.Contains("memberOrgId must be an ObjectId.", problem.Errors["MemberOrgId"]);
+        Assert.DoesNotContain("SchemeOrgId", problem.Errors.Keys);
+        Assert.DoesNotContain("MemberOrgId", problem.Errors.Keys);
         Assert.Contains("compliancePeriodYears must be a calendar year.", problem.Errors["CompliancePeriodYears[0]"]);
         Assert.Contains(problem.Errors.Keys, key => key.StartsWith("CompliancePeriodQuarters", StringComparison.Ordinal));
         Assert.Contains("pageNumber must be at least 1.", problem.Errors["PageNumber"]);

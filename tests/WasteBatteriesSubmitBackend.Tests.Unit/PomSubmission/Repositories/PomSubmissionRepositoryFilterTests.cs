@@ -61,7 +61,7 @@ public class PomSubmissionRepositoryFilterTests
         var filter = PomSubmissionRepository.Filter(submissionFilter);
 
         // Assert
-        Assert.Equal(ObjectIdClause("schemeOrgId", SamplePomSubmission.SchemeOrgId), Render(filter));
+        Assert.Equal(StringClause("schemeOrgId", SamplePomSubmission.SchemeOrgId), Render(filter));
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class PomSubmissionRepositoryFilterTests
         var filter = PomSubmissionRepository.Filter(submissionFilter);
 
         // Assert
-        Assert.Equal(ObjectIdClause("memberOrgId", SamplePomSubmission.MemberOrgId), Render(filter));
+        Assert.Equal(StringClause("memberOrgId", SamplePomSubmission.MemberOrgId), Render(filter));
     }
 
     [Fact]
@@ -155,8 +155,8 @@ public class PomSubmissionRepositoryFilterTests
         Assert.Equal(
             "{ "
             + $"\"_id\" : {{ \"$oid\" : \"{SamplePomSubmission.SchemeOrgId}\" }}, "
-            + $"\"schemeOrgId\" : {{ \"$oid\" : \"{SamplePomSubmission.SchemeOrgId}\" }}, "
-            + $"\"memberOrgId\" : {{ \"$oid\" : \"{OtherMemberOrgId}\" }}, "
+            + $"\"schemeOrgId\" : \"{SamplePomSubmission.SchemeOrgId}\", "
+            + $"\"memberOrgId\" : \"{OtherMemberOrgId}\", "
             + "\"compliancePeriodYear\" : { \"$in\" : [2024, 2026] }, "
             + "\"compliancePeriodQuarter\" : { \"$in\" : [\"Quarter 1\", \"Quarter 2\"] }, "
             + "\"isCurrent\" : true }",
@@ -179,7 +179,7 @@ public class PomSubmissionRepositoryFilterTests
         var filter = PomSubmissionRepository.Filter(submissionFilter);
 
         // Assert
-        Assert.Equal(ObjectIdClause("schemeOrgId", SamplePomSubmission.SchemeOrgId), Render(filter));
+        Assert.Equal(StringClause("schemeOrgId", SamplePomSubmission.SchemeOrgId), Render(filter));
     }
 
     [Fact]
@@ -263,11 +263,11 @@ public class PomSubmissionRepositoryFilterTests
 
     private static string CurrentMatch(PomSubmissionKey key) =>
         "{ "
-        + "\"schemeOrgId\" : { \"$oid\" : \""
+        + "\"schemeOrgId\" : \""
         + key.SchemeOrgId
-        + "\" }, \"memberOrgId\" : { \"$oid\" : \""
+        + "\", \"memberOrgId\" : \""
         + key.MemberOrgId
-        + "\" }, \"compliancePeriodYear\" : "
+        + "\", \"compliancePeriodYear\" : "
         + key.CompliancePeriodYear
         + ", \"compliancePeriodQuarter\" : \""
         + key.CompliancePeriodQuarter
@@ -276,8 +276,8 @@ public class PomSubmissionRepositoryFilterTests
     private static string IdClause(string id) =>
         $$"""{ "_id" : { "$oid" : "{{id}}" } }""";
 
-    private static string ObjectIdClause(string field, string id) =>
-        $$"""{ "{{field}}" : { "$oid" : "{{id}}" } }""";
+    private static string StringClause(string field, string id) =>
+        $$"""{ "{{field}}" : "{{id}}" }""";
 
     private static string Render(FilterDefinition<PomSubmissionModel> filter) =>
         filter.Render(RenderArgs()).ToString();

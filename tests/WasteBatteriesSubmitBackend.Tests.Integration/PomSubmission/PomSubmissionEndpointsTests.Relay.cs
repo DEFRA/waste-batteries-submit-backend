@@ -365,7 +365,7 @@ public partial class PomSubmissionEndpointsTests
             { "actorId", "actor-1" },
             { "correlationId", id },
             { "sent", false },
-            { "schemeOrgId", ObjectId.Parse(schemeOrgId) },
+            { "schemeOrgId", schemeOrgId },
             { "compliancePeriodYear", year }
         };
     }

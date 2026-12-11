@@ -14,7 +14,7 @@ The target data model is the Compliance Scheme POM Submission page in the [waste
 
 ### Placed-on-market submission endpoints
 
-All requests expect a Defra ID bearer token.
+All requests expect a Defra ID bearer token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept the obligations service token. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
 
 `POST /pom-submissions` creates one initial submission for one scheme, member, year and quarter. The response is `201 Created`, with `Location: /pom-submissions/{id}` and the stored submission as the body. Documents are stored in the `pom-submissions` collection. The submission and its outbox event commit or roll back in one transaction.
 
@@ -306,12 +306,35 @@ aws --no-cli-pager --endpoint-url http://localhost:4566 sqs receive-message --qu
 aws --no-cli-pager --endpoint-url http://localhost:4566 sqs purge-queue --queue-url http://localhost:4566/000000000000/waste_batteries_obligations_pom_submission_evts_queue
 ```
 
+#### Authorization
+
 The backend requires a bearer token in the `Authorization` header for every endpoint
 except `/health`, `/openapi/v1.json`, and `/swagger`. A user sends a Defra ID access
-token. POM routes also accept a service token for `waste-batteries-obligations-be`.
-On CDP that token is an AWS STS web identity token whose audience is
-`waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
+token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept a service
+token for `waste-batteries-obligations-be`. On CDP the service token is an AWS STS web identity token whose
+audience is `waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
 `CDP_JWT_OIDC_URL` and `CDP_JWT_JWKS_URI`. The signing-key request uses the CDP proxy.
+
+`POST /pom-submissions/upsert-batch` is the only route that also accepts an Entra
+access token. The caller must have the `admin` app role and `scp` of
+`Submissions.Write`. An ID token has no `scp` and is refused. 
+
+Entra is optional locally. On CDP set `Entra__MetadataAddress`, `Entra__Audience`, and `Entra__RequiredRole`. `Entra__Audience` is the Application ID URI, `api://<client-id>`. The API also accepts the client id and `api://<client-id>/Submissions.Write`. Leave `Entra__MetadataAddress` unset and the Entra handler is not registered.
+
+Locally, `appsettings.Development.json` points Entra at the stub `http://localhost:3210/entra` with audience `default`. To check a real defradev access token, add `appsettings.Development.local.json` beside that file. The Development launch profile loads it when the file exists. It is gitignored, and only the `Entra` section is required. Those values replace the stub:
+
+```json
+{
+  "Entra": {
+    "MetadataAddress": "https://login.microsoftonline.com/6f504113-6b64-43f2-ade9-242e05780007/v2.0/.well-known/openid-configuration",
+    "Audience": "4fe546c9-6e83-4503-8c5a-3ac7477afd88",
+    "RequireHttpsMetadata": true,
+    "RequiredRole": "admin"
+  }
+}
+```
+
+`Audience` in that file is the defradev client id. `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88` works as well. Restart the API after adding the file. When `HTTP_PROXY` is set, the request for Entra signing keys uses that proxy.
 
 Outside Production, Swagger UI is available at `/swagger` and the OpenAPI
 document is available at `/openapi/v1.json`. Set `Swagger:Enabled` to `true`

@@ -9,7 +9,7 @@
     "actorId" : "user-123",
     "correlationId" : "batch-outbox",
     "sent" : false,
-    "schemeOrgId" : { "$oid" : "674a1b2c3d4e5f6789012411" },
+    "schemeOrgId" : "674a1b2c3d4e5f6789012411",
     "compliancePeriodYear" : { "$numberInt" : "2024" }
   }, {
     "_id" : "00000000-0000-0000-0000-000000000002",
@@ -22,7 +22,7 @@
     "actorId" : "user-123",
     "correlationId" : "batch-outbox",
     "sent" : false,
-    "schemeOrgId" : { "$oid" : "674a1b2c3d4e5f6789012411" },
+    "schemeOrgId" : "674a1b2c3d4e5f6789012411",
     "compliancePeriodYear" : { "$numberInt" : "2025" }
   }, {
     "_id" : "00000000-0000-0000-0000-000000000003",
@@ -35,6 +35,6 @@
     "actorId" : "user-123",
     "correlationId" : "batch-outbox",
     "sent" : false,
-    "schemeOrgId" : { "$oid" : "674a1b2c3d4e5f6789012412" },
+    "schemeOrgId" : "674a1b2c3d4e5f6789012412",
     "compliancePeriodYear" : { "$numberInt" : "2024" }
   }]

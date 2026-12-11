@@ -1,5 +1,3 @@
-using MongoDB.Bson;
-using MongoDB.Bson.Serialization.Attributes;
 using WasteBatteriesSubmitBackend.Utils.Json;
 
 namespace WasteBatteriesSubmitBackend.PomSubmission.Models;
@@ -9,10 +7,9 @@ namespace WasteBatteriesSubmitBackend.PomSubmission.Models;
 // The compiler-generated copy constructor copies these fields onto a PomSubmissionModel.
 public abstract record PomSubmissionBase
 {
-    [BsonRepresentation(BsonType.ObjectId)]
+    // Organisation ids are not Mongo ObjectIds. The format is not fixed yet, so the text is stored as given.
     public string SchemeOrgId { get; init; } = string.Empty;
 
-    [BsonRepresentation(BsonType.ObjectId)]
     public string MemberOrgId { get; init; } = string.Empty;
 
     public string MemberName { get; init; } = string.Empty;

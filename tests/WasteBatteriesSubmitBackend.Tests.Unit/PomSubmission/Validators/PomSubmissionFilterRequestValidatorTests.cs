@@ -80,8 +80,7 @@ public class PomSubmissionFilterRequestValidatorTests
             TestContext.Current.CancellationToken);
 
         var messages = ValidationAssert.Messages(result);
-        Assert.Contains(("SchemeOrgId", "schemeOrgId must be an ObjectId."), messages);
-        Assert.Contains(("MemberOrgId", "memberOrgId must be an ObjectId."), messages);
+        Assert.DoesNotContain(messages, error => error.PropertyName is "SchemeOrgId" or "MemberOrgId");
         Assert.Contains(("CompliancePeriodYears[0]", "compliancePeriodYears must be a calendar year."), messages);
         Assert.Contains(("CompliancePeriodQuarters[0]", "'Compliance Period Quarters' must not be empty."), messages);
         Assert.Contains(("PageNumber", "pageNumber must be at least 1."), messages);

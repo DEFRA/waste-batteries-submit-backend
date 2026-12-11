@@ -435,7 +435,7 @@ public partial class PomSubmissionEndpointsTests
         Builders<BsonDocument>.Filter.Eq("correlationId", correlationId);
 
     private static FilterDefinition<BsonDocument> SchemeFilter(string schemeOrgId) =>
-        Builders<BsonDocument>.Filter.Eq("schemeOrgId", ObjectId.Parse(schemeOrgId));
+        Builders<BsonDocument>.Filter.Eq("schemeOrgId", schemeOrgId);
 
     private static IClientSessionHandle SubstituteSession() =>
         Substitute.For<IClientSessionHandle>();

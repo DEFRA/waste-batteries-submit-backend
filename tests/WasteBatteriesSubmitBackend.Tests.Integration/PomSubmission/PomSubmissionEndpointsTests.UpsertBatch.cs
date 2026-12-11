@@ -238,7 +238,7 @@ public partial class PomSubmissionEndpointsTests
         var memberOrgId = ObjectId.GenerateNewId().ToString();
         var countBefore = await CountStored(cancellationToken);
         using var client = fixture.CreateClient();
-        var body = BatchBody(BodyForMember(memberOrgId), BodyForMember(memberOrgId.ToUpperInvariant(), "3.000"));
+        var body = BatchBody(BodyForMember(memberOrgId), BodyForMember($"  {memberOrgId}  ", "3.000"));
 
         // Act
         var response = await client.PostAsync("/pom-submissions/upsert-batch", Json(body), cancellationToken);
@@ -335,11 +335,12 @@ public partial class PomSubmissionEndpointsTests
     }
 
     [Fact]
-    public async Task UpsertBatch_WhenThePostedIdUsesAnotherHexCase_AmendsTheCurrentRow()
+    public async Task UpsertBatch_WhenThePostedIdUsesAnotherCase_CreatesASeparateRow()
     {
         // Arrange
         var cancellationToken = TestContext.Current.CancellationToken;
         var memberOrgId = ObjectId.GenerateNewId().ToString();
+        var otherCase = memberOrgId.ToUpperInvariant();
         using var client = fixture.CreateClient();
         var created = await CreateSubmission(
             client,
@@ -352,21 +353,27 @@ public partial class PomSubmissionEndpointsTests
         // Act
         var response = await client.PostAsync(
             "/pom-submissions/upsert-batch",
-            Json(BatchBody(BodyForMember(memberOrgId.ToUpperInvariant(), "3.000"))),
+            Json(BatchBody(BodyForMember(otherCase, "3.000"))),
             cancellationToken);
         var results = ReadResults(await response.Content.ReadAsStringAsync(cancellationToken));
         var ids = ReadIds(results);
-        var stored = await MemberSubmissions(memberOrgId, cancellationToken);
+        var original = await MemberSubmissions(memberOrgId, cancellationToken);
+        var separate = await MemberSubmissions(otherCase, cancellationToken);
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var amendedResult = Assert.Single(results);
-        var amendedId = Assert.Single(ids);
-        AssertCoreResult(amendedResult, requestIndex: 0, amendedId, memberOrgId, "Amended");
-        Assert.NotEqual(created.Id, amendedId);
-        Assert.Equal(2, stored.Count);
-        Assert.Single(stored, document => document["isCurrent"].AsBoolean && document["_id"].AsObjectId.ToString() == amendedId);
-        Assert.Equal(memberOrgId, stored[0]["memberOrgId"].AsObjectId.ToString());
+        var createdResult = Assert.Single(results);
+        var createdId = Assert.Single(ids);
+        AssertCoreResult(createdResult, requestIndex: 0, createdId, otherCase, "Created");
+        Assert.NotEqual(created.Id, createdId);
+        var originalRow = Assert.Single(original);
+        Assert.True(originalRow["isCurrent"].AsBoolean);
+        Assert.Equal(created.Id, originalRow["_id"].AsObjectId.ToString());
+        Assert.Equal(memberOrgId, originalRow["memberOrgId"].AsString);
+        var separateRow = Assert.Single(separate);
+        Assert.True(separateRow["isCurrent"].AsBoolean);
+        Assert.Equal(createdId, separateRow["_id"].AsObjectId.ToString());
+        Assert.Equal(otherCase, separateRow["memberOrgId"].AsString);
     }
 
     [Fact]
@@ -665,7 +672,7 @@ public partial class PomSubmissionEndpointsTests
                 submissionIds[id] = PinHex(nextSubmission++);
             }
 
-            var memberOrgId = document["memberOrgId"].AsObjectId.ToString();
+            var memberOrgId = document["memberOrgId"].AsString;
             if (!memberIds.ContainsKey(memberOrgId))
             {
                 memberIds[memberOrgId] = PinHex(nextMember++);
@@ -696,7 +703,7 @@ public partial class PomSubmissionEndpointsTests
         {
             var copy = document.DeepClone().AsBsonDocument;
             copy["_id"] = ObjectId.Parse(pins.SubmissionIds[copy["_id"].AsObjectId.ToString()]);
-            copy["memberOrgId"] = ObjectId.Parse(pins.MemberIds[copy["memberOrgId"].AsObjectId.ToString()]);
+            copy["memberOrgId"] = pins.MemberIds[copy["memberOrgId"].AsString];
             if (copy["supersedesSubmissionId"].BsonType == BsonType.ObjectId)
             {
                 copy["supersedesSubmissionId"] = ObjectId.Parse(
