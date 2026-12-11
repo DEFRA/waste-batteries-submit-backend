@@ -36,7 +36,7 @@ public class ExampleDataRepository(IMongoDbClientFactory connectionFactory, ILog
     public async Task<ExampleDataModel?> GetByIdAsync(string exampleId, CancellationToken cancellationToken = default)
     {
         var result = await Collection.Find(e => e.Id == exampleId).FirstOrDefaultAsync(cancellationToken);
-        Logger.SearchingForExampleData(exampleId, result);
+        Logger.SearchingForExampleData(exampleId, result is not null);
 
         return result;
     }

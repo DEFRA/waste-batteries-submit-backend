@@ -78,9 +78,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          # scripts/ is the coverage gate. dotnet-coverage does not run it, so without
-          # this exclusion Sonar counts every line as uncovered new code.
-          ./.sonar/scanner/dotnet-sonarscanner begin /k:"DEFRA_waste-batteries-submit-backend" /o:"defra" /d:sonar.token="$SONAR_TOKEN" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml /d:sonar.coverage.exclusions="scripts/**"
+          # Lines absent from the coverage report are uncovered new code.
+          # scripts/ is not executed by dotnet test. The other paths are
+          # ExcludeFromCodeCoverage, so dotnet-coverage omits them and Sonar would
+          # otherwise count that startup glue against the new-code gate.
+          ./.sonar/scanner/dotnet-sonarscanner begin /k:"DEFRA_waste-batteries-submit-backend" /o:"defra" /d:sonar.token="$SONAR_TOKEN" /d:sonar.host.url="https://sonarcloud.io" /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml /d:sonar.coverage.exclusions="scripts/**,**/Program.cs,**/PomSubmission/ServiceCollectionExtensions.cs,**/Outbox/ServiceCollectionExtensions.cs"
           dotnet build --no-incremental
           ./.sonar/coverage/dotnet-coverage collect "dotnet test" -f xml -o "coverage.xml"
           ./.sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"

@@ -85,6 +85,26 @@ public class CorrelationTests
     }
 
     [Fact]
+    public void CorrelationContext_WhenTheRequestHasNoStoredId_EstablishesOne()
+    {
+        var previous = Activity.Current;
+        Activity.Current = null;
+        try
+        {
+            var context = new DefaultHttpContext();
+            var correlation = ContextFor(context);
+
+            Assert.Matches("^[0-9a-f]{32}$", correlation.CorrelationId);
+            Assert.Equal(correlation.CorrelationId, context.Items[CorrelationIds.ItemKey]);
+            Assert.Equal(correlation.CorrelationId, context.Request.Headers[HeaderName].ToString());
+        }
+        finally
+        {
+            Activity.Current = previous;
+        }
+    }
+
+    [Fact]
     public void CorrelationContext_WhenThereIsNoRequest_CreatesOneStableId()
     {
         var correlation = new CorrelationContext(new HttpContextAccessor(), Configuration(HeaderName));

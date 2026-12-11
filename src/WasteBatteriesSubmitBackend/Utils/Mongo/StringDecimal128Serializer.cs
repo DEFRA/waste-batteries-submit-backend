@@ -4,12 +4,12 @@ using MongoDB.Bson.Serialization.Serializers;
 
 namespace WasteBatteriesSubmitBackend.Utils.Mongo;
 
-// Tonnages are a string at the API and Decimal128 at rest, so JSON never builds a float.
+// Tonnages and other decimals are a string at the API and Decimal128 at rest, so JSON never builds a float.
 // The string is parsed only at this boundary.
 public sealed class StringDecimal128Serializer : SerializerBase<string>
 {
     // The form stored and read back. Leading zeros are removed and the scale is kept,
-    // so "012.500" and a later read of that value are the same string.
+    // so "02100.500" and a later read of that value are the same string.
     public static string CanonicalOrOriginal(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))

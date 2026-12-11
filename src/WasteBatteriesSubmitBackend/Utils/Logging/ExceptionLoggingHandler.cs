@@ -36,9 +36,14 @@ public sealed class ExceptionLoggingHandler(
             ),
         };
 
+        return await WriteProblemAsync(httpContext, statusCode, title, detail);
+    }
+
+    private ValueTask<bool> WriteProblemAsync(HttpContext httpContext, int statusCode, string title, string? detail)
+    {
         httpContext.Response.StatusCode = statusCode;
 
-        return await problemDetailsService.TryWriteAsync(
+        return problemDetailsService.TryWriteAsync(
             new ProblemDetailsContext
             {
                 HttpContext = httpContext,

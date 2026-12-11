@@ -174,8 +174,6 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static string? CdpEnvironmentName() => Environment.GetEnvironmentVariable("ENVIRONMENT");
-
     [ExcludeFromCodeCoverage]
     private sealed class ServiceAuthConfigValidator(IHostEnvironment environment) : IValidateOptions<ServiceAuthConfig>
     {
@@ -184,6 +182,8 @@ public static class ServiceCollectionExtensions
             var error = options.ValidationError(environment.EnvironmentName, CdpEnvironmentName());
             return error is null ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(error);
         }
+
+        private static string? CdpEnvironmentName() => Environment.GetEnvironmentVariable("ENVIRONMENT");
     }
 
     [ExcludeFromCodeCoverage]
@@ -201,7 +201,7 @@ public static class ServiceCollectionExtensions
 internal sealed class ServiceJwtBearerConfigurer(
     IOptions<ServiceAuthConfig> serviceAuth,
     IOptions<JwtConfig> jwt,
-    ILogger<ProxyHttpMessageHandler> proxyLogger) : IConfigureNamedOptions<JwtBearerOptions>
+    ILoggerFactory loggerFactory) : IConfigureNamedOptions<JwtBearerOptions>
 {
     public void Configure(JwtBearerOptions options) => Configure(Options.DefaultName, options);
 
@@ -221,7 +221,7 @@ internal sealed class ServiceJwtBearerConfigurer(
         options.AutomaticRefreshInterval = jwt.Value.AutomaticRefreshInterval;
         options.RefreshInterval = jwt.Value.RefreshInterval;
         // OIDC and JWKS are outside the VPC. The platform proxy is HTTP_PROXY.
-        options.BackchannelHttpHandler = new ProxyHttpMessageHandler(proxyLogger);
+        options.BackchannelHttpHandler = ProxyHttpMessageHandler.Create(loggerFactory);
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,

@@ -127,20 +127,20 @@ internal static partial class LoggerExtensions
     [LoggerMessage(
         EventId = 2000,
         Level = LogLevel.Information,
-        Message = "Searching for {Name}, found {Result}")]
+        Message = "Searching for {Name}, found {Found}")]
     public static partial void SearchingForExample(
         this ILogger logger,
         string name,
-        object? result);
+        bool found);
 
     [LoggerMessage(
         EventId = 2001,
         Level = LogLevel.Information,
-        Message = "Searching for {ExampleId}, found {Result}")]
+        Message = "Searching for {ExampleId}, found {Found}")]
     public static partial void SearchingForExampleData(
         this ILogger logger,
         string exampleId,
-        object? result);
+        bool found);
 
     [LoggerMessage(
         EventId = 2002,
