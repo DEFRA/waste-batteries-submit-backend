@@ -5,10 +5,6 @@ public static class PomSubmissionValidationMessages
 {
     public const string Required = "'{PropertyName}' must not be empty.";
 
-    public const string SchemeOrgIdObjectId = "schemeOrgId must be an ObjectId.";
-
-    public const string MemberOrgIdObjectId = "memberOrgId must be an ObjectId.";
-
     public const string IdObjectId = "id must be an ObjectId.";
 
     public const string MemberBprnFormat = "memberBprn must match BPRN-{EA|NRW|SEPA|NIEA}-{year}-{6 digits}.";

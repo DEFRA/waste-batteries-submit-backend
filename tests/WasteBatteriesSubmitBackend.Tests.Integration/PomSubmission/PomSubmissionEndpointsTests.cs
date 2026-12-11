@@ -34,10 +34,10 @@ public partial class PomSubmissionEndpointsTests(PomSubmissionApiFixture fixture
     {
         Assert.Equal(BsonType.ObjectId, stored["_id"].BsonType);
         Assert.Equal(id, stored["_id"].AsObjectId.ToString());
-        Assert.Equal(BsonType.ObjectId, stored["schemeOrgId"].BsonType);
-        Assert.Equal(PomSubmissionApiFixture.SchemeOrgId, stored["schemeOrgId"].AsObjectId.ToString());
-        Assert.Equal(BsonType.ObjectId, stored["memberOrgId"].BsonType);
-        Assert.Equal(PomSubmissionApiFixture.MemberOrgId, stored["memberOrgId"].AsObjectId.ToString());
+        Assert.Equal(BsonType.String, stored["schemeOrgId"].BsonType);
+        Assert.Equal(PomSubmissionApiFixture.SchemeOrgId, stored["schemeOrgId"].AsString);
+        Assert.Equal(BsonType.String, stored["memberOrgId"].BsonType);
+        Assert.Equal(PomSubmissionApiFixture.MemberOrgId, stored["memberOrgId"].AsString);
         Assert.Equal(SamplePomSubmission.MemberName, stored["memberName"].AsString);
         Assert.Equal(SamplePomSubmission.MemberBprn, stored["memberBprn"].AsString);
         Assert.Equal(SamplePomSubmission.SchemeMembershipRef, stored["schemeMembershipRef"].AsString);

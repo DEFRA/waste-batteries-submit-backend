@@ -127,7 +127,7 @@ public partial class PomSubmissionEndpointsTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problem);
-        Assert.Contains("SchemeOrgId", problem.Errors.Keys);
+        Assert.DoesNotContain("SchemeOrgId", problem.Errors.Keys);
         Assert.Contains("MemberName", problem.Errors.Keys);
         Assert.Contains("MemberBprn", problem.Errors.Keys);
         Assert.Contains("SchemeMembershipRef", problem.Errors.Keys);
@@ -473,7 +473,7 @@ public partial class PomSubmissionEndpointsTests
     {
         var previousId = ObjectId.Parse("000000000000000000000001");
         var replacementId = ObjectId.Parse("000000000000000000000002");
-        var memberOrgId = ObjectId.Parse("000000000000000000000003");
+        const string memberOrgId = "000000000000000000000003";
         var pinnedPrevious = Pin(previous, previousId, memberOrgId, "000000000000000000000004");
         var pinnedReplacement = Pin(replacement, replacementId, memberOrgId, "000000000000000000000005");
         pinnedReplacement["supersedesSubmissionId"] = previousId;
@@ -486,7 +486,7 @@ public partial class PomSubmissionEndpointsTests
         });
     }
 
-    private static BsonDocument Pin(BsonDocument document, ObjectId id, ObjectId memberOrgId, string tonnageEntryId)
+    private static BsonDocument Pin(BsonDocument document, ObjectId id, string memberOrgId, string tonnageEntryId)
     {
         var pinned = document.DeepClone().AsBsonDocument;
         pinned["_id"] = id;
@@ -510,7 +510,7 @@ public partial class PomSubmissionEndpointsTests
     }
 
     private static FilterDefinition<BsonDocument> MemberFilter(string memberOrgId) =>
-        Builders<BsonDocument>.Filter.Eq("memberOrgId", ObjectId.Parse(memberOrgId));
+        Builders<BsonDocument>.Filter.Eq("memberOrgId", memberOrgId);
 
     private Task<List<BsonDocument>> MemberSubmissions(string memberOrgId, CancellationToken cancellationToken) =>
         fixture.Submissions.Find(MemberFilter(memberOrgId)).ToListAsync(cancellationToken);

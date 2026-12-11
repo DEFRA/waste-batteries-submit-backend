@@ -23,8 +23,6 @@ public class PomSubmissionRequestValidatorTests
     private const string TonnesRequired = "'Tonnes' must not be empty.";
 
     // Format. These run only when the required rule has passed.
-    private const string SchemeOrgIdObjectId = "schemeOrgId must be an ObjectId.";
-    private const string MemberOrgIdObjectId = "memberOrgId must be an ObjectId.";
     private const string MemberBprnFormat = "memberBprn must match BPRN-{EA|NRW|SEPA|NIEA}-{year}-{6 digits}.";
     private const string MemberBprnYear = "memberBprn must be the registration for compliancePeriodYear.";
     private const string CompliancePeriodYearRange = "compliancePeriodYear must be a calendar year.";
@@ -224,22 +222,20 @@ public class PomSubmissionRequestValidatorTests
             TonnesRequired);
     }
 
-    [Fact]
-    public async Task ValidateAsync_WhenSchemeOrgIdIsNotAnObjectId_ReturnsOnlyTheObjectIdError()
+    [Theory]
+    [InlineData("not-an-id", "member-1")]
+    [InlineData("SCHEME-123", "Member/Org 9")]
+    public async Task ValidateAsync_WhenOrgIdsAreAnyNonBlankText_ReturnsValid(string schemeOrgId, string memberOrgId)
     {
-        await AssertRequired(
-            "SchemeOrgId",
-            request => request with { SchemeOrgId = "not-an-id" },
-            SchemeOrgIdObjectId);
-    }
+        var request = SamplePomSubmission.Request() with
+        {
+            SchemeOrgId = schemeOrgId,
+            MemberOrgId = memberOrgId
+        };
 
-    [Fact]
-    public async Task ValidateAsync_WhenMemberOrgIdIsNotAnObjectId_ReturnsOnlyTheObjectIdError()
-    {
-        await AssertRequired(
-            "MemberOrgId",
-            request => request with { MemberOrgId = "not-an-id" },
-            MemberOrgIdObjectId);
+        var result = await Validator().ValidateAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsValid);
     }
 
     [Theory]
@@ -405,7 +401,7 @@ public class PomSubmissionRequestValidatorTests
         // Arrange
         var request = SamplePomSubmission.Request() with
         {
-            SchemeOrgId = "not-an-id",
+            SchemeOrgId = "",
             MemberOrgId = "",
             MemberName = "",
             MemberBprn = "not-a-bprn",
@@ -426,7 +422,7 @@ public class PomSubmissionRequestValidatorTests
         // Assert
         (string PropertyName, string ErrorMessage)[] expected =
         [
-            ("SchemeOrgId", SchemeOrgIdObjectId),
+            ("SchemeOrgId", SchemeOrgIdRequired),
             ("MemberOrgId", MemberOrgIdRequired),
             ("MemberName", MemberNameRequired),
             ("MemberBprn", MemberBprnFormat),

@@ -298,8 +298,7 @@ public partial class PomSubmissionServiceTests
 
         // Assert
         var exception = await Assert.ThrowsAsync<ValidationException>(Act);
-        Assert.Contains(exception.Errors, error => error.PropertyName == "SchemeOrgId");
-        Assert.Contains(exception.Errors, error => error.PropertyName == "MemberOrgId");
+        Assert.DoesNotContain(exception.Errors, error => error.PropertyName is "SchemeOrgId" or "MemberOrgId");
         Assert.Contains(exception.Errors, error => error.PropertyName == "CompliancePeriodYears[0]");
         Assert.Contains(exception.Errors, error => error.PropertyName.StartsWith("CompliancePeriodQuarters", StringComparison.Ordinal));
         Assert.Contains(exception.Errors, error => error.PropertyName == "PageNumber");

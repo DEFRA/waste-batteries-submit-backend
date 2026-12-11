@@ -306,22 +306,35 @@ aws --no-cli-pager --endpoint-url http://localhost:4566 sqs receive-message --qu
 aws --no-cli-pager --endpoint-url http://localhost:4566 sqs purge-queue --queue-url http://localhost:4566/000000000000/waste_batteries_obligations_pom_submission_evts_queue
 ```
 
+#### Authorization
+
 The backend requires a bearer token in the `Authorization` header for every endpoint
 except `/health`, `/openapi/v1.json`, and `/swagger`. A user sends a Defra ID access
 token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept a service
-token for `waste-batteries-obligations-be`. Create, amend, and the batch upsert
-refuse that token. On CDP the service token is an AWS STS web identity token whose
+token for `waste-batteries-obligations-be`. On CDP the service token is an AWS STS web identity token whose
 audience is `waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
 `CDP_JWT_OIDC_URL` and `CDP_JWT_JWKS_URI`. The signing-key request uses the CDP proxy.
 
 `POST /pom-submissions/upsert-batch` is the only route that also accepts an Entra
 access token. The caller must have the `admin` app role and `scp` of
-`Submissions.Write`. An ID token has no `scp` and is refused. Create and amend stay
-on Defra ID, including a later route that does not opt in. Set `Entra__MetadataAddress`, `Entra__Audience` (the Application ID URI)
-and `Entra__RequiredRole`. Leave `Entra` unset and the handler is not registered.
-Local development uses the Entra stub in `appsettings.Development.json`.
-`appsettings.Development.local.json` replaces it for real defradev and is not committed.
-`HTTP_PROXY` is used for the Entra signing-key request when it is set.
+`Submissions.Write`. An ID token has no `scp` and is refused. 
+
+Entra is optional locally. On CDP set `Entra__MetadataAddress`, `Entra__Audience`, and `Entra__RequiredRole`. `Entra__Audience` is the Application ID URI, `api://<client-id>`. The API also accepts the client id and `api://<client-id>/Submissions.Write`. Leave `Entra__MetadataAddress` unset and the Entra handler is not registered.
+
+Locally, `appsettings.Development.json` points Entra at the stub `http://localhost:3210/entra` with audience `default`. To check a real defradev access token, add `appsettings.Development.local.json` beside that file. The Development launch profile loads it when the file exists. It is gitignored, and only the `Entra` section is required. Those values replace the stub:
+
+```json
+{
+  "Entra": {
+    "MetadataAddress": "https://login.microsoftonline.com/6f504113-6b64-43f2-ade9-242e05780007/v2.0/.well-known/openid-configuration",
+    "Audience": "4fe546c9-6e83-4503-8c5a-3ac7477afd88",
+    "RequireHttpsMetadata": true,
+    "RequiredRole": "admin"
+  }
+}
+```
+
+`Audience` in that file is the defradev client id. `api://4fe546c9-6e83-4503-8c5a-3ac7477afd88` works as well. Restart the API after adding the file. When `HTTP_PROXY` is set, the request for Entra signing keys uses that proxy.
 
 Outside Production, Swagger UI is available at `/swagger` and the OpenAPI
 document is available at `/openapi/v1.json`. Set `Swagger:Enabled` to `true`

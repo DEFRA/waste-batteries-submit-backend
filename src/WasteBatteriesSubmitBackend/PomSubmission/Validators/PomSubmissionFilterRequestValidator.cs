@@ -1,5 +1,4 @@
 using FluentValidation;
-using MongoDB.Bson;
 using WasteBatteriesSubmitBackend.PomSubmission.Models.Requests;
 
 namespace WasteBatteriesSubmitBackend.PomSubmission.Validators;
@@ -11,16 +10,6 @@ public sealed class PomSubmissionFilterRequestValidator : AbstractValidator<PomS
     {
         ClassLevelCascadeMode = CascadeMode.Continue;
         RuleLevelCascadeMode = CascadeMode.Continue;
-
-        RuleFor(request => request.SchemeOrgId)
-            .Must(BeAnObjectId)
-            .When(request => request.SchemeOrgId is not null)
-            .WithMessage(PomSubmissionValidationMessages.SchemeOrgIdObjectId);
-
-        RuleFor(request => request.MemberOrgId)
-            .Must(BeAnObjectId)
-            .When(request => request.MemberOrgId is not null)
-            .WithMessage(PomSubmissionValidationMessages.MemberOrgIdObjectId);
 
         RuleForEach(request => request.CompliancePeriodYears)
             .InclusiveBetween(CalendarYear.Minimum, CalendarYear.Maximum)
@@ -51,6 +40,4 @@ public sealed class PomSubmissionFilterRequestValidator : AbstractValidator<PomS
         || request.MemberOrgId is not null
         || request.CompliancePeriodYears is { Length: > 0 }
         || request.CompliancePeriodQuarters is { Length: > 0 };
-
-    private static bool BeAnObjectId(string? value) => ObjectId.TryParse(value, out _);
 }

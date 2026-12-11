@@ -1,9 +1,7 @@
-using MongoDB.Bson;
-
 namespace WasteBatteriesSubmitBackend.PomSubmission.Models;
 
 // The current-submission key: one current row for a scheme, member, year and quarter.
-// Object ids are canonical, so a different hex case still matches the stored id.
+// The ids are the trimmed text that was stored. A different case is a different id.
 public readonly record struct PomSubmissionKey(
     string SchemeOrgId,
     string MemberOrgId,
@@ -12,8 +10,8 @@ public readonly record struct PomSubmissionKey(
 {
     public static PomSubmissionKey From(PomSubmissionBase submission) =>
         new(
-            ObjectId.Parse(submission.SchemeOrgId).ToString(),
-            ObjectId.Parse(submission.MemberOrgId).ToString(),
+            submission.SchemeOrgId,
+            submission.MemberOrgId,
             submission.CompliancePeriodYear,
             submission.CompliancePeriodQuarter);
 }

@@ -17,11 +17,11 @@ public class PomSubmissionOutboxEventsTests
         const string otherSchemeOrgId = "674a1b2c3d4e5f6789012349";
         var saved = new (string SchemeOrgId, int CompliancePeriodYear, bool Amended)[]
         {
-            (SamplePomSubmission.SchemeOrgId.ToUpperInvariant(), SamplePomSubmission.CompliancePeriodYear, false),
+            (SamplePomSubmission.SchemeOrgId, SamplePomSubmission.CompliancePeriodYear, false),
             (SamplePomSubmission.SchemeOrgId, SamplePomSubmission.CompliancePeriodYear, false),
             (SamplePomSubmission.SchemeOrgId, 2025, false),
             (otherSchemeOrgId, SamplePomSubmission.CompliancePeriodYear, false),
-            (otherSchemeOrgId.ToUpperInvariant(), SamplePomSubmission.CompliancePeriodYear, false)
+            (otherSchemeOrgId, SamplePomSubmission.CompliancePeriodYear, false)
         };
 
         var events = PomSubmissionOutboxEvents.GetOutboxEventsBySchemeYears(saved, s_occurredAt, "correlation-1", ActorId);

@@ -173,7 +173,7 @@ public partial class PomSubmissionEndpointsTests
         // Assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotNull(problem);
-        Assert.Contains("SchemeOrgId", problem.Errors.Keys);
+        Assert.DoesNotContain("SchemeOrgId", problem.Errors.Keys);
         Assert.Contains("MemberName", problem.Errors.Keys);
         Assert.Contains("MemberBprn", problem.Errors.Keys);
         Assert.Contains("SchemeMembershipRef", problem.Errors.Keys);
@@ -201,7 +201,7 @@ public partial class PomSubmissionEndpointsTests
         var second = await client.PostAsync("/pom-submissions", Json(body), cancellationToken);
         var problem = await second.Content.ReadFromJsonAsync<ValidationProblemDetails>(cancellationToken);
         var stored = await fixture.Submissions.Find(
-            Builders<BsonDocument>.Filter.Eq("memberOrgId", ObjectId.Parse("674a1b2c3d4e5f6789012348")))
+            Builders<BsonDocument>.Filter.Eq("memberOrgId", "674a1b2c3d4e5f6789012348"))
             .ToListAsync(cancellationToken);
 
         // Assert
@@ -349,7 +349,7 @@ public partial class PomSubmissionEndpointsTests
         finally
         {
             await fixture.Submissions.DeleteManyAsync(
-                Builders<BsonDocument>.Filter.Eq("memberOrgId", ObjectId.Parse(memberOrgId)),
+                Builders<BsonDocument>.Filter.Eq("memberOrgId", memberOrgId),
                 cancellationToken);
         }
     }
@@ -385,13 +385,13 @@ public partial class PomSubmissionEndpointsTests
             Assert.Equal(
                 2,
                 await fixture.Submissions.CountDocumentsAsync(
-                    Builders<BsonDocument>.Filter.Eq("memberOrgId", ObjectId.Parse(memberOrgId)),
+                    Builders<BsonDocument>.Filter.Eq("memberOrgId", memberOrgId),
                     cancellationToken: cancellationToken));
         }
         finally
         {
             await fixture.Submissions.DeleteManyAsync(
-                Builders<BsonDocument>.Filter.Eq("memberOrgId", ObjectId.Parse(memberOrgId)),
+                Builders<BsonDocument>.Filter.Eq("memberOrgId", memberOrgId),
                 cancellationToken);
         }
     }
