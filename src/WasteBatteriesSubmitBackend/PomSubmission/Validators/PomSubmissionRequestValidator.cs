@@ -1,5 +1,4 @@
 using FluentValidation;
-using System.Globalization;
 using WasteBatteriesSubmitBackend.PomSubmission.Models;
 using WasteBatteriesSubmitBackend.PomSubmission.Models.Requests;
 
@@ -22,16 +21,7 @@ public sealed class PomSubmissionRequestValidator : AbstractValidator<PomSubmiss
 
         Required(RuleFor(request => request.MemberName));
 
-        Required(RuleFor(request => request.MemberBprn))
-            .Matches(PomSubmissionPatterns.BprnPattern())
-            .WithMessage(PomSubmissionValidationMessages.MemberBprnFormat);
-
-        RuleFor(request => request)
-            .Must(YearInBprnMatchesCompliancePeriod)
-            .When(request => PomSubmissionPatterns.BprnPattern().IsMatch(request.MemberBprn ?? string.Empty)
-                && CalendarYear.Contains(request.CompliancePeriodYear))
-            .WithName("MemberBprn")
-            .WithMessage(PomSubmissionValidationMessages.MemberBprnYear);
+        Required(RuleFor(request => request.MemberBprn));
 
         Required(RuleFor(request => request.SchemeMembershipRef));
 
@@ -84,13 +74,6 @@ public sealed class PomSubmissionRequestValidator : AbstractValidator<PomSubmiss
     private static IRuleBuilderOptions<T, string> Required<T>(IRuleBuilder<T, string> rule) =>
         rule.Must(value => !string.IsNullOrWhiteSpace(value))
             .WithMessage(PomSubmissionValidationMessages.Required);
-
-    private static bool YearInBprnMatchesCompliancePeriod(PomSubmissionRequest request)
-    {
-        var match = PomSubmissionPatterns.BprnPattern().Match(request.MemberBprn ?? string.Empty);
-        return match.Success
-            && int.Parse(match.Groups["year"].Value, NumberStyles.None, CultureInfo.InvariantCulture) == request.CompliancePeriodYear;
-    }
 
     private static bool ClassificationsAreUnique(IList<TonnageEntryBase> entries)
     {

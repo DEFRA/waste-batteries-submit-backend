@@ -579,8 +579,7 @@ public partial class PomSubmissionServiceTests
         var nextYear = ValidRequest() with
         {
             MemberOrgId = "674a1b2c3d4e5f6789012348",
-            CompliancePeriodYear = 2025,
-            MemberBprn = "BPRN-EA-2025-000123"
+            CompliancePeriodYear = 2025
         };
         var otherScheme = ValidRequest() with
         {
