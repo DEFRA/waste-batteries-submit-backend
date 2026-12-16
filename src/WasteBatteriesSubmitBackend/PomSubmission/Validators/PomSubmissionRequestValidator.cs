@@ -29,7 +29,9 @@ public sealed class PomSubmissionRequestValidator : AbstractValidator<PomSubmiss
             .InclusiveBetween(CalendarYear.Minimum, CalendarYear.Maximum)
             .WithMessage(PomSubmissionValidationMessages.CompliancePeriodYearRange);
 
-        Required(RuleFor(request => request.CompliancePeriodQuarter));
+        Required(RuleFor(request => request.CompliancePeriodQuarter))
+            .Must(quarter => PomSubmissionBase.Quarters.Contains(quarter, StringComparer.Ordinal))
+            .WithMessage(PomSubmissionValidationMessages.CompliancePeriodQuarterFormat);
 
         Required(RuleFor(request => request.DataBasis));
 

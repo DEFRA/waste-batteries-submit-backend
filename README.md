@@ -66,6 +66,8 @@ The `requestIndex`, `id` (the submission just saved), `schemeOrgId`, `memberOrgI
 }
 ```
 
+`compliancePeriodQuarter` must be `Quarter 1`, `Quarter 2`, `Quarter 3` or `Quarter 4`. Create, amend and batch upsert reject any other value.
+
 The service sets these on the stored submission and includes them in responses:
 
 - `id`

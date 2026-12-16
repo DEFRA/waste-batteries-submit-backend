@@ -191,6 +191,34 @@ public partial class PomSubmissionEndpointsTests
     }
 
     [Fact]
+    public async Task UpsertBatch_WhenCompliancePeriodQuarterIsNotAComplianceQuarter_ReturnsAnIndexedErrorAndStoresNothing()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var countBefore = await CountStored(cancellationToken);
+        using var client = fixture.CreateClient();
+        var invalid = BodyForMember(ObjectId.GenerateNewId().ToString()).Replace(
+            $"\"compliancePeriodQuarter\": \"{SamplePomSubmission.CompliancePeriodQuarter}\"",
+            "\"compliancePeriodQuarter\": \"Q1\"",
+            StringComparison.Ordinal);
+
+        // Act
+        var response = await client.PostAsync(
+            "/pom-submissions/upsert-batch",
+            Json(BatchBody(invalid)),
+            cancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(cancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(problem);
+        Assert.Contains(
+            "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.",
+            problem.Errors["[0].CompliancePeriodQuarter"]);
+        await AssertNothingStored(countBefore, cancellationToken);
+    }
+
+    [Fact]
     public async Task UpsertBatch_WhenALaterSubmissionIsInvalid_LeavesTheCurrentRowUnchanged()
     {
         // Arrange

@@ -24,6 +24,8 @@ public class PomSubmissionRequestValidatorTests
 
     // Format. These run only when the required rule has passed.
     private const string CompliancePeriodYearRange = "compliancePeriodYear must be a calendar year.";
+    private const string CompliancePeriodQuarterFormat =
+        "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.";
     private const string TonnesFormat = "tonnes must be a string decimal with exactly 3 digits after the decimal point.";
     private const string TonnageEntryRequired = "A tonnage entry must not be empty.";
 
@@ -179,6 +181,33 @@ public class PomSubmissionRequestValidatorTests
             "CompliancePeriodQuarter",
             request => request with { CompliancePeriodQuarter = value },
             CompliancePeriodQuarterRequired);
+    }
+
+    [Theory]
+    [InlineData(PomSubmissionBase.Quarter1)]
+    [InlineData(PomSubmissionBase.Quarter2)]
+    [InlineData(PomSubmissionBase.Quarter3)]
+    [InlineData(PomSubmissionBase.Quarter4)]
+    public async Task ValidateAsync_WhenCompliancePeriodQuarterIsAComplianceQuarter_ReturnsValid(string quarter)
+    {
+        var request = SamplePomSubmission.Request() with { CompliancePeriodQuarter = quarter };
+
+        var result = await Validator().ValidateAsync(request, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Theory]
+    [InlineData("Q1")]
+    [InlineData("quarter 1")]
+    [InlineData("Quarter 5")]
+    [InlineData("Quarter1")]
+    public async Task ValidateAsync_WhenCompliancePeriodQuarterIsNotAComplianceQuarter_ReturnsOnlyTheFormatError(string quarter)
+    {
+        await AssertRequired(
+            "CompliancePeriodQuarter",
+            request => request with { CompliancePeriodQuarter = quarter },
+            CompliancePeriodQuarterFormat);
     }
 
     [Theory]

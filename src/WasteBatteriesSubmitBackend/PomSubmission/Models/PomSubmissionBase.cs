@@ -22,6 +22,17 @@ public abstract record PomSubmissionBase
     [IntJsonConverter("compliancePeriodYear")]
     public int CompliancePeriodYear { get; init; }
 
+    // One of Quarter 1 to Quarter 4. The request validator rejects any other text.
+    public const string Quarter1 = "Quarter 1";
+
+    public const string Quarter2 = "Quarter 2";
+
+    public const string Quarter3 = "Quarter 3";
+
+    public const string Quarter4 = "Quarter 4";
+
+    public static readonly string[] Quarters = [Quarter1, Quarter2, Quarter3, Quarter4];
+
     public string CompliancePeriodQuarter { get; init; } = string.Empty;
 
     public string DataBasis { get; init; } = string.Empty;

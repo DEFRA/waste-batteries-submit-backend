@@ -141,6 +141,32 @@ public partial class PomSubmissionEndpointsTests
     }
 
     [Fact]
+    public async Task Amend_WhenCompliancePeriodQuarterIsNotAComplianceQuarter_ReturnsBadRequest()
+    {
+        // Arrange
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var countBefore = await CountStored(cancellationToken);
+        using var client = fixture.CreateClient();
+        var body = CreateBody.Replace(
+            $"\"compliancePeriodQuarter\": \"{SamplePomSubmission.CompliancePeriodQuarter}\"",
+            "\"compliancePeriodQuarter\": \"Q1\"",
+            StringComparison.Ordinal);
+
+        // Act
+        var response = await client.PatchAsync("/pom-submissions", Json(body), cancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(cancellationToken);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.NotNull(problem);
+        Assert.Contains(
+            "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.",
+            problem.Errors["CompliancePeriodQuarter"]);
+        Assert.DoesNotContain("Submission", problem.Errors.Keys);
+        await AssertNothingStored(countBefore, cancellationToken);
+    }
+
+    [Fact]
     public async Task Amend_WhenNoCurrentSubmissionExists_ReturnsBadRequest()
     {
         // Arrange
