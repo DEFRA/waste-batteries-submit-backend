@@ -126,6 +126,9 @@ public class AuthenticationServiceCollectionTests
             options.MetadataAddress);
         Assert.Equal("api://admin-panel", options.Audience);
         Assert.Contains("api://admin-panel", options.TokenValidationParameters.ValidAudiences!);
+        Assert.Contains(
+            "api://admin-panel/Submissions.Read",
+            options.TokenValidationParameters.ValidAudiences!);
 
         var unnamed = new JwtBearerOptions();
         foreach (var configurer in provider.GetServices<IConfigureOptions<JwtBearerOptions>>())

@@ -5,12 +5,17 @@ namespace WasteBatteriesSubmitBackend.Tests.Unit.Config;
 public class EntraConfigTests
 {
     [Fact]
-    public void AcceptedAudiences_IncludesTheWriteScope()
+    public void AcceptedAudiences_IncludesTheReadAndWriteScopes()
     {
         var config = new EntraConfig { Audience = "api://admin-client/Submissions.Write" };
 
         Assert.Equal(
-            ["api://admin-client/Submissions.Write", "admin-client", "api://admin-client"],
+            [
+                "api://admin-client/Submissions.Write",
+                "admin-client",
+                "api://admin-client",
+                "api://admin-client/Submissions.Read"
+            ],
             config.AcceptedAudiences());
     }
 

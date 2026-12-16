@@ -22,7 +22,7 @@ public sealed class AllowedServiceHandler(IOptionsMonitor<ServiceAuthConfig> ser
         }
 
         var serviceIdentity = authenticated.FirstOrDefault(identity =>
-            identity.AuthenticationType == ServiceAuthDefaults.Scheme);
+            identity.AuthenticationType == AuthSchemes.Service);
         if (serviceIdentity is null)
         {
             context.Succeed(requirement);

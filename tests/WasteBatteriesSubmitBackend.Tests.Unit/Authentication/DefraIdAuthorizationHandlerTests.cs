@@ -15,7 +15,7 @@ public class DefraIdAuthorizationHandlerTests
 
         Assert.True(await Succeeds(handler, new DefraIdRequirement(), Identity("Bearer")));
         Assert.False(await Succeeds(handler, new DefraIdRequirement(), Identity(AuthSchemes.Entra)));
-        Assert.False(await Succeeds(handler, new DefraIdRequirement(), Identity(ServiceAuthDefaults.Scheme)));
+        Assert.False(await Succeeds(handler, new DefraIdRequirement(), Identity(AuthSchemes.Service)));
         Assert.False(await Succeeds(handler, new DefraIdRequirement(), new ClaimsIdentity()));
     }
 
@@ -25,8 +25,29 @@ public class DefraIdAuthorizationHandlerTests
         var handler = new DefraIdAuthorizationHandler(Options(new EntraConfig()));
         var requirement = new DefraIdRequirement(allowService: true);
 
-        Assert.True(await Succeeds(handler, requirement, Identity(ServiceAuthDefaults.Scheme)));
+        Assert.True(await Succeeds(handler, requirement, Identity(AuthSchemes.Service)));
         Assert.False(await Succeeds(handler, requirement, Identity(AuthSchemes.Entra)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenEntraIsAllowed_LetsAnEntraCallerThroughAndStillRefusesTheService()
+    {
+        var handler = new DefraIdAuthorizationHandler(Options(new EntraConfig()));
+        var requirement = new DefraIdRequirement(allowEntra: true);
+
+        Assert.True(await Succeeds(handler, requirement, Identity(AuthSchemes.Entra)));
+        Assert.False(await Succeeds(handler, requirement, Identity(AuthSchemes.Service)));
+    }
+
+    [Fact]
+    public async Task HandleAsync_WhenServiceAndEntraAreAllowed_LetsBothThrough()
+    {
+        var handler = new DefraIdAuthorizationHandler(Options(new EntraConfig()));
+        var requirement = new DefraIdRequirement(allowService: true, allowEntra: true);
+
+        Assert.True(await Succeeds(handler, requirement, Identity(AuthSchemes.Service)));
+        Assert.True(await Succeeds(handler, requirement, Identity(AuthSchemes.Entra)));
+        Assert.True(await Succeeds(handler, requirement, Identity("Bearer")));
     }
 
     private static ClaimsIdentity Identity(string authenticationType) => new(authenticationType);
