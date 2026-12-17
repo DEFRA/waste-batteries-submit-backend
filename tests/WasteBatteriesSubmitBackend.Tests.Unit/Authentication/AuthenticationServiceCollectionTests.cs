@@ -144,7 +144,7 @@ public class AuthenticationServiceCollectionTests
             .AddInMemoryCollection(values.ToDictionary(pair => pair.Key, pair => (string?)pair.Value))
             .Build();
 
-    private static IHostEnvironment Host(string name = "Development") => new TestEnvironment(name);
+    private static TestEnvironment Host(string name = "Development") => new TestEnvironment(name);
 
     private sealed class TestEnvironment(string name) : IHostEnvironment
     {
