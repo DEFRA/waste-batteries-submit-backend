@@ -66,7 +66,7 @@ public class ServiceCallerTests
     }
 
     private static ClaimsIdentity Identity(params Claim[] claims) =>
-        new(claims, ServiceAuthDefaults.Scheme, "sub", ClaimTypes.Role);
+        new(claims, AuthSchemes.Service, "sub", ClaimTypes.Role);
 
     private static string StsJson(string service, string principalId) =>
         JsonSerializer.Serialize(new

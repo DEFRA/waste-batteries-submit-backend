@@ -175,12 +175,73 @@ public sealed class BearerAuthenticationTests : IDisposable
     }
 
     [Fact]
-    public async Task Get_WithAnEntraAccessToken_IsForbidden()
+    public async Task Get_WithAnEntraReadToken_ReturnsThePage()
+    {
+        var response = await Send(
+            HttpMethod.Get,
+            ListPath,
+            Token(EntraIssuer, EntraClientId, role: "admin", scope: "openid Submissions.Read"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("\"items\":[]", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Get_WithTheReadScopedAudience_ReturnsThePage()
+    {
+        var response = await Send(
+            HttpMethod.Get,
+            ListPath,
+            Token(
+                EntraIssuer,
+                "api://" + EntraClientId + "/Submissions.Read",
+                role: "admin",
+                scope: "Submissions.Read"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetById_WithAnEntraReadToken_IsAuthorized()
+    {
+        var response = await Send(
+            HttpMethod.Get,
+            "/pom-submissions/missing-id",
+            Token(EntraIssuer, EntraClientId, role: "admin", scope: "Submissions.Read Submissions.Write"));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_WithAnEntraWriteToken_IsForbidden()
     {
         var response = await Send(
             HttpMethod.Get,
             ListPath,
             Token(EntraIssuer, EntraClientId, role: "admin", scope: "openid Submissions.Write"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_WithAnEntraReadTokenMissingTheAdminRole_IsForbidden()
+    {
+        var response = await Send(
+            HttpMethod.Get,
+            ListPath,
+            Token(EntraIssuer, EntraClientId, scope: "Submissions.Read"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Upsert_WithAnEntraReadToken_IsForbidden()
+    {
+        var response = await Send(
+            HttpMethod.Post,
+            UpsertPath,
+            Token(EntraIssuer, EntraClientId, role: "admin", scope: "openid Submissions.Read"),
+            "[]");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -255,7 +316,7 @@ public sealed class BearerAuthenticationTests : IDisposable
             ListPath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        AssertOnlySchemeLogged(logs.Text(), ServiceAuthDefaults.Scheme);
+        AssertOnlySchemeLogged(logs.Text(), AuthSchemes.Service);
     }
 
     public void Dispose()
@@ -291,7 +352,7 @@ public sealed class BearerAuthenticationTests : IDisposable
             line => line.Contains(
                 "AuthenticationScheme: " + scheme + " was successfully authenticated",
                 StringComparison.Ordinal));
-        foreach (var other in new[] { AuthSchemes.DefraId, AuthSchemes.Entra, ServiceAuthDefaults.Scheme })
+        foreach (var other in new[] { AuthSchemes.DefraId, AuthSchemes.Entra, AuthSchemes.Service })
         {
             if (other == scheme)
             {
@@ -464,7 +525,7 @@ public sealed class BearerAuthenticationTests : IDisposable
                     UseLocalKeys(options, key, DefraIssuer, DefraAudience));
                 services.PostConfigure<JwtBearerOptions>(AuthSchemes.Entra, options =>
                     UseLocalKeys(options, key, EntraIssuer));
-                services.PostConfigure<JwtBearerOptions>(ServiceAuthDefaults.Scheme, options =>
+                services.PostConfigure<JwtBearerOptions>(AuthSchemes.Service, options =>
                     UseLocalKeys(options, key, ServiceIssuer, ServiceAudience));
                 services.AddSingleton<ILoggerFactory>(_ =>
                     LoggerFactory.Create(logging =>

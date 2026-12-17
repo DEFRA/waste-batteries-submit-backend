@@ -14,7 +14,7 @@ The target data model is the Compliance Scheme POM Submission page in the [waste
 
 ### Placed-on-market submission endpoints
 
-All requests expect a Defra ID bearer token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept the obligations service token. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
+All requests expect a Defra ID bearer token. `GET /pom-submissions` and `GET /pom-submissions/{id}` also accept the obligations service token, or an Entra access token with the `admin` role and `Submissions.Read`. `POST /pom-submissions/upsert-batch` also accepts an Entra access token with the `admin` role and `Submissions.Write`.
 
 `POST /pom-submissions` creates one initial submission for one scheme, member, year and quarter. The response is `201 Created`, with `Location: /pom-submissions/{id}` and the stored submission as the body. Documents are stored in the `pom-submissions` collection. The submission and its outbox event commit or roll back in one transaction.
 
@@ -317,11 +317,13 @@ token for `waste-batteries-obligations-be`. On CDP the service token is an AWS S
 audience is `waste-batteries-submit-backend`. The platform sets `CDP_JWT_ISSUER`,
 `CDP_JWT_OIDC_URL` and `CDP_JWT_JWKS_URI`. The signing-key request uses the CDP proxy.
 
-`POST /pom-submissions/upsert-batch` is the only route that also accepts an Entra
-access token. The caller must have the `admin` app role and `scp` of
-`Submissions.Write`. An ID token has no `scp` and is refused. 
+`GET /pom-submissions` and `GET /pom-submissions/{id}` also accept an Entra access
+token. The caller must have the `admin` app role and `scp` of `Submissions.Read`.
+`POST /pom-submissions/upsert-batch` also accepts an Entra access token. The caller
+must have the `admin` app role and `scp` of `Submissions.Write`. An ID token has no
+`scp` and is refused.
 
-Entra is optional locally. On CDP set `Entra__MetadataAddress`, `Entra__Audience`, and `Entra__RequiredRole`. `Entra__Audience` is the Application ID URI, `api://<client-id>`. The API also accepts the client id and `api://<client-id>/Submissions.Write`. Leave `Entra__MetadataAddress` unset and the Entra handler is not registered.
+Entra is optional locally. On CDP set `Entra__MetadataAddress`, `Entra__Audience`, and `Entra__RequiredRole`. `Entra__Audience` is the Application ID URI, `api://<client-id>`. The API also accepts the client id, `api://<client-id>/Submissions.Read`, and `api://<client-id>/Submissions.Write`. Leave `Entra__MetadataAddress` unset and the Entra handler is not registered.
 
 Locally, `appsettings.Development.json` points Entra at the stub `http://localhost:3210/entra` with audience `default`. To check a real defradev access token, add `appsettings.Development.local.json` beside that file. The Development launch profile loads it when the file exists. It is gitignored, and only the `Entra` section is required. Those values replace the stub:
 

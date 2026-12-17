@@ -11,7 +11,7 @@ public class BearerSchemeSelectorTests
     private const string ServiceIssuer = "https://sts.example/token";
 
     [Theory]
-    [InlineData("Bearer local-token", ServiceAuthDefaults.Scheme)]
+    [InlineData("Bearer local-token", AuthSchemes.Service)]
     [InlineData(null, AuthSchemes.DefraId)]
     [InlineData("Bearer ", AuthSchemes.DefraId)]
     [InlineData("Bearer not-a-jwt", AuthSchemes.DefraId)]
@@ -43,7 +43,7 @@ public class BearerSchemeSelectorTests
             ServiceIssuer,
             "local-token");
 
-        Assert.Equal(ServiceAuthDefaults.Scheme, selected);
+        Assert.Equal(AuthSchemes.Service, selected);
     }
 
     [Fact]

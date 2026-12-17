@@ -20,36 +20,35 @@ public static class PomSubmissionEndpoints
         var group = app.MapGroup(RoutePrefix)
             .WithTags("POM submissions");
 
-        // Defra ID only. The obligations service token is limited to the two GET routes.
+        // Defra ID only.
         group.MapPost(string.Empty, Create)
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.DefraId)
             .WithName("CreatePomSubmission")
             .WithSummary("Create a placed-on-market submission")
             .ProducesValidationProblem();
 
         group.MapPatch(string.Empty, Amend)
-            .RequireAuthorization()
+            .RequireAuthorization(AuthPolicies.DefraId)
             .WithName("AmendPomSubmission")
             .WithSummary("Amend the current placed-on-market submission")
             .ProducesValidationProblem();
 
-        // Defra ID, or an Entra access token with the admin app role and Submissions.Write.
-        // A service token is refused. This is the only Entra opt-in.
+        // Defra ID, or Entra with the admin role and Submissions.Write.
         group.MapPost("/upsert-batch", UpsertBatch)
-            .RequireAuthorization(AuthPolicies.Entra)
+            .RequireAuthorization(AuthPolicies.DefraIdOrEntraWrite)
             .WithName("UpsertBatchPomSubmissions")
             .WithSummary("Create or amend a batch of placed-on-market submissions")
             .ProducesValidationProblem();
 
-        // Defra ID or the obligations service token. An Entra caller is refused.
+        // Defra ID, the obligations service token, or Entra with the admin role and Submissions.Read.
         group.MapGet("/{id}", Get)
-            .RequireAuthorization(ServiceAuthDefaults.Policy)
+            .RequireAuthorization(AuthPolicies.DefraIdOrServiceOrEntraRead)
             .WithName("GetPomSubmission")
             .WithSummary("Get a placed-on-market submission")
             .ProducesValidationProblem();
 
         group.MapGet(string.Empty, GetList)
-            .RequireAuthorization(ServiceAuthDefaults.Policy)
+            .RequireAuthorization(AuthPolicies.DefraIdOrServiceOrEntraRead)
             .WithName("GetPomSubmissions")
             .WithSummary("List placed-on-market submissions")
             .ProducesValidationProblem();

@@ -47,8 +47,8 @@ public static class TestAuthentication
             // POM routes authenticate through the selector. The test user is a separate scheme.
             services.PostConfigure<AuthorizationOptions>(options =>
             {
-                AddTestScheme(options, ServiceAuthDefaults.Policy);
-                AddTestScheme(options, AuthPolicies.Entra);
+                AddTestScheme(options, AuthPolicies.DefraIdOrServiceOrEntraRead);
+                AddTestScheme(options, AuthPolicies.DefraIdOrEntraWrite);
             });
         });
     }
