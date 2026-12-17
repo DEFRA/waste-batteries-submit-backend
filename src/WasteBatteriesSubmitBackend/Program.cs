@@ -2,8 +2,6 @@ using Serilog;
 using System.Diagnostics.CodeAnalysis;
 using WasteBatteriesSubmitBackend.Authentication;
 using WasteBatteriesSubmitBackend.Endpoints;
-using WasteBatteriesSubmitBackend.Example;
-using WasteBatteriesSubmitBackend.ExampleData;
 using WasteBatteriesSubmitBackend.OpenApi;
 using WasteBatteriesSubmitBackend.PomSubmission;
 using WasteBatteriesSubmitBackend.PomSubmission.Endpoints;
@@ -88,8 +86,6 @@ static void ConfigureServices(WebApplicationBuilder builder)
     services.AddTimeProvider();
     services.AddGzipResponseCompression();
     services.AddPomSubmissionServices(configuration);
-    services.AddExampleServices();
-    services.AddExampleDataServices();
 }
 
 [ExcludeFromCodeCoverage]

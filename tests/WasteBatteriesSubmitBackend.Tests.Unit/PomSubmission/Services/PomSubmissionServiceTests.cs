@@ -119,7 +119,7 @@ public partial class PomSubmissionServiceTests
     {
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Error, entry.Level);
-        Assert.Equal(7, entry.EventId.Id);
+        Assert.Equal(9, entry.EventId.Id);
         Assert.Equal("Failed to save POM submissions and outbox events", entry.Message);
         Assert.Same(exception, entry.Exception);
     }

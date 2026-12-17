@@ -86,7 +86,7 @@ public partial class PomSubmissionServiceTests
             Arg.Any<CancellationToken>());
         var entry = Assert.Single(logger.Entries);
         Assert.Equal(LogLevel.Information, entry.Level);
-        Assert.Equal(6, entry.EventId.Id);
+        Assert.Equal(8, entry.EventId.Id);
         Assert.Equal("Upserted batch of 2 POM submissions (2 created, 0 amended)", entry.Message);
     }
 

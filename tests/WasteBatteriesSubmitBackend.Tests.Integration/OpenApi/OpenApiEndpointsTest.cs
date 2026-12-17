@@ -20,8 +20,9 @@ public class OpenApiEndpointsTest
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var document = await response.Content.ReadAsStringAsync(cancellationToken);
-        Assert.Contains("/db-demo", document, StringComparison.Ordinal);
-        Assert.Contains("/example", document, StringComparison.Ordinal);
+        Assert.Contains("/pom-submissions", document, StringComparison.Ordinal);
+        Assert.DoesNotContain("/db-demo", document, StringComparison.Ordinal);
+        Assert.DoesNotContain("/example", document, StringComparison.Ordinal);
         using var json = JsonDocument.Parse(document);
         var info = json.RootElement.GetProperty("info");
         Assert.Equal("Waste Batteries Submit API", info.GetProperty("title").GetString());
@@ -48,8 +49,9 @@ public class OpenApiEndpointsTest
         Assert.Equal(
             BearerSecuritySchemeTransformer.SchemeId,
             root.GetProperty("security")[0].EnumerateObject().Single().Name);
-        Assert.False(root.GetProperty("paths").GetProperty("/db-demo").GetProperty("post").TryGetProperty("security", out _));
-        Assert.False(root.GetProperty("paths").GetProperty("/example").GetProperty("get").TryGetProperty("security", out _));
+        Assert.False(root.GetProperty("paths").GetProperty("/pom-submissions").GetProperty("post").TryGetProperty("security", out _));
+        Assert.DoesNotContain("/db-demo", document, StringComparison.Ordinal);
+        Assert.DoesNotContain("/example", document, StringComparison.Ordinal);
     }
 
     [Fact]

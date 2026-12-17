@@ -333,7 +333,7 @@ public partial class PomSubmissionEndpointsTests
 
         var log = Assert.Single(fixture.Logger.Entries, entry => entry.Message.Contains(id!, StringComparison.Ordinal));
         Assert.Equal(LogLevel.Information, log.Level);
-        Assert.Equal(4, log.EventId.Id);
+        Assert.Equal(6, log.EventId.Id);
         Assert.Equal(
             $"Created POM submission {id} for scheme {PomSubmissionApiFixture.SchemeOrgId} member {PomSubmissionApiFixture.MemberOrgId}",
             log.Message);

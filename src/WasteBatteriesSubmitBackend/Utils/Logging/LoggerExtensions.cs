@@ -29,6 +29,20 @@ internal static partial class LoggerExtensions
 
     [LoggerMessage(
         EventId = 4,
+        Level = LogLevel.Debug,
+        Message = "Creating proxy http client")]
+    public static partial void CreatingProxyHttpClient(
+        this ILogger logger);
+
+    [LoggerMessage(
+        EventId = 5,
+        Level = LogLevel.Warning,
+        Message = "HTTP_PROXY is NOT set, proxy client will be disabled")]
+    public static partial void ProxyNotConfigured(
+        this ILogger logger);
+
+    [LoggerMessage(
+        EventId = 6,
         Level = LogLevel.Information,
         Message = "Created POM submission {SubmissionId} for scheme {SchemeOrgId} member {MemberOrgId}")]
     public static partial void CreatedPomSubmission(
@@ -38,7 +52,7 @@ internal static partial class LoggerExtensions
         string memberOrgId);
 
     [LoggerMessage(
-        EventId = 5,
+        EventId = 7,
         Level = LogLevel.Information,
         Message = "Amended POM submission {SubmissionId} superseding {SupersedesSubmissionId} for scheme {SchemeOrgId} member {MemberOrgId}")]
     public static partial void AmendedPomSubmission(
@@ -49,7 +63,7 @@ internal static partial class LoggerExtensions
         string memberOrgId);
 
     [LoggerMessage(
-        EventId = 6,
+        EventId = 8,
         Level = LogLevel.Information,
         Message = "Upserted batch of {SubmissionCount} POM submissions ({CreatedCount} created, {AmendedCount} amended)")]
     public static partial void UpsertedPomSubmissionBatch(
@@ -59,7 +73,7 @@ internal static partial class LoggerExtensions
         int amendedCount);
 
     [LoggerMessage(
-        EventId = 7,
+        EventId = 9,
         Level = LogLevel.Error,
         Message = "Failed to save POM submissions and outbox events")]
     public static partial void FailedToSavePomSubmissions(
@@ -123,36 +137,4 @@ internal static partial class LoggerExtensions
         this ILogger logger,
         string eventId,
         string correlationId);
-
-    [LoggerMessage(
-        EventId = 2000,
-        Level = LogLevel.Information,
-        Message = "Searching for {Name}, found {Found}")]
-    public static partial void SearchingForExample(
-        this ILogger logger,
-        string name,
-        bool found);
-
-    [LoggerMessage(
-        EventId = 2001,
-        Level = LogLevel.Information,
-        Message = "Searching for {ExampleId}, found {Found}")]
-    public static partial void SearchingForExampleData(
-        this ILogger logger,
-        string exampleId,
-        bool found);
-
-    [LoggerMessage(
-        EventId = 2002,
-        Level = LogLevel.Debug,
-        Message = "Creating proxy http client")]
-    public static partial void CreatingProxyHttpClient(
-        this ILogger logger);
-
-    [LoggerMessage(
-        EventId = 2003,
-        Level = LogLevel.Warning,
-        Message = "HTTP_PROXY is NOT set, proxy client will be disabled")]
-    public static partial void ProxyNotConfigured(
-        this ILogger logger);
 }

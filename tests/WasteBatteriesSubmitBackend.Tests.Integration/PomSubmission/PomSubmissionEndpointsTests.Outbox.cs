@@ -162,7 +162,7 @@ public partial class PomSubmissionEndpointsTests
         var schemeOrgId = ObjectId.GenerateNewId().ToString();
         var memberOrgId = ObjectId.GenerateNewId().ToString();
         var correlationId = "rollback-" + Guid.NewGuid().ToString("N");
-        var errorsBefore = fixture.Logger.Entries.Count(entry => entry.EventId.Id == 7);
+        var errorsBefore = fixture.Logger.Entries.Count(entry => entry.EventId.Id == 9);
         using var client = fixture.CreateClient();
         client.DefaultRequestHeaders.TryAddWithoutValidation("x-cdp-request-id", correlationId);
 
@@ -177,8 +177,8 @@ public partial class PomSubmissionEndpointsTests
             Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
             Assert.Empty(await EventsFor(correlationId, cancellationToken));
             Assert.Empty(await fixture.Submissions.Find(SchemeFilter(schemeOrgId)).ToListAsync(cancellationToken));
-            Assert.Equal(errorsBefore + 1, fixture.Logger.Entries.Count(entry => entry.EventId.Id == 7));
-            var error = fixture.Logger.Entries.Last(entry => entry.EventId.Id == 7);
+            Assert.Equal(errorsBefore + 1, fixture.Logger.Entries.Count(entry => entry.EventId.Id == 9));
+            var error = fixture.Logger.Entries.Last(entry => entry.EventId.Id == 9);
             Assert.Equal(LogLevel.Error, error.Level);
             Assert.Equal("Failed to save POM submissions and outbox events", error.Message);
             Assert.NotNull(error.Exception);
