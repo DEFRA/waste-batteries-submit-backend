@@ -7,10 +7,6 @@ public static class PomSubmissionValidationMessages
 
     public const string IdObjectId = "id must be an ObjectId.";
 
-    public const string MemberBprnFormat = "memberBprn must match BPRN-{EA|NRW|SEPA|NIEA}-{year}-{6 digits}.";
-
-    public const string MemberBprnYear = "memberBprn must be the registration for compliancePeriodYear.";
-
     public const string CompliancePeriodYearRange = "compliancePeriodYear must be a calendar year.";
 
     public const string CompliancePeriodYearsRange = "compliancePeriodYears must be a calendar year.";

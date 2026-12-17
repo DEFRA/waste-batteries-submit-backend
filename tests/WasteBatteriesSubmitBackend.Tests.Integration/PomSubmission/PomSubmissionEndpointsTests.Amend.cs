@@ -106,7 +106,7 @@ public partial class PomSubmissionEndpointsTests
               "schemeOrgId": "not-an-id",
               "memberOrgId": "{{SamplePomSubmission.MemberOrgId}}",
               "memberName": "",
-              "memberBprn": "BPRN-XX-2026-1",
+              "memberBprn": "",
               "schemeMembershipRef": "",
               "compliancePeriodYear": 0,
               "compliancePeriodQuarter": "",

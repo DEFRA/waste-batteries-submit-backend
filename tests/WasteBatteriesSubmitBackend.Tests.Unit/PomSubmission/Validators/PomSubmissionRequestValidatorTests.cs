@@ -23,8 +23,6 @@ public class PomSubmissionRequestValidatorTests
     private const string TonnesRequired = "'Tonnes' must not be empty.";
 
     // Format. These run only when the required rule has passed.
-    private const string MemberBprnFormat = "memberBprn must match BPRN-{EA|NRW|SEPA|NIEA}-{year}-{6 digits}.";
-    private const string MemberBprnYear = "memberBprn must be the registration for compliancePeriodYear.";
     private const string CompliancePeriodYearRange = "compliancePeriodYear must be a calendar year.";
     private const string TonnesFormat = "tonnes must be a string decimal with exactly 3 digits after the decimal point.";
     private const string TonnageEntryRequired = "A tonnage entry must not be empty.";
@@ -239,30 +237,16 @@ public class PomSubmissionRequestValidatorTests
     }
 
     [Theory]
+    [InlineData("BPRN01193")]
     [InlineData("not-a-bprn")]
     [InlineData("BPRN-XX-2026-000123")]
     [InlineData("BPRN-EA-2026-12345")]
     [InlineData("BPRN-EA-2026-0001234")]
     [InlineData("bprn-ea-2026-000123")]
-    public async Task ValidateAsync_WhenMemberBprnFormatIsWrong_ReturnsOnlyTheFormatError(string memberBprn)
+    [InlineData("BPRN-NRW-2025-000123")]
+    public async Task ValidateAsync_WhenMemberBprnIsAnyNonBlankText_ReturnsValid(string memberBprn)
     {
-        await AssertRequired(
-            "MemberBprn",
-            request => request with { MemberBprn = memberBprn },
-            MemberBprnFormat);
-    }
-
-    [Theory]
-    [InlineData("EA")]
-    [InlineData("NRW")]
-    [InlineData("SEPA")]
-    [InlineData("NIEA")]
-    public async Task ValidateAsync_WhenBprnRegulatorIsKnown_ReturnsValid(string regulator)
-    {
-        var request = SamplePomSubmission.Request() with
-        {
-            MemberBprn = $"BPRN-{regulator}-{SamplePomSubmission.CompliancePeriodYear}-000123"
-        };
+        var request = SamplePomSubmission.Request() with { MemberBprn = memberBprn };
 
         var result = await Validator().ValidateAsync(request, TestContext.Current.CancellationToken);
 
@@ -274,24 +258,11 @@ public class PomSubmissionRequestValidatorTests
     [InlineData(CalendarYear.Maximum)]
     public async Task ValidateAsync_WhenCompliancePeriodYearIsAtTheBoundary_ReturnsValid(int year)
     {
-        var request = SamplePomSubmission.Request() with
-        {
-            CompliancePeriodYear = year,
-            MemberBprn = $"BPRN-EA-{year}-000123"
-        };
+        var request = SamplePomSubmission.Request() with { CompliancePeriodYear = year };
 
         var result = await Validator().ValidateAsync(request, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsValid);
-    }
-
-    [Fact]
-    public async Task ValidateAsync_WhenBprnYearDiffers_ReturnsOnlyTheYearError()
-    {
-        await AssertRequired(
-            "MemberBprn",
-            request => request with { MemberBprn = "BPRN-NRW-2025-000123" },
-            MemberBprnYear);
     }
 
     [Theory]
@@ -404,7 +375,7 @@ public class PomSubmissionRequestValidatorTests
             SchemeOrgId = "",
             MemberOrgId = "",
             MemberName = "",
-            MemberBprn = "not-a-bprn",
+            MemberBprn = "   ",
             SchemeMembershipRef = "   ",
             CompliancePeriodYear = 0,
             CompliancePeriodQuarter = "",
@@ -425,7 +396,7 @@ public class PomSubmissionRequestValidatorTests
             ("SchemeOrgId", SchemeOrgIdRequired),
             ("MemberOrgId", MemberOrgIdRequired),
             ("MemberName", MemberNameRequired),
-            ("MemberBprn", MemberBprnFormat),
+            ("MemberBprn", MemberBprnRequired),
             ("SchemeMembershipRef", SchemeMembershipRefRequired),
             ("CompliancePeriodYear", CompliancePeriodYearRange),
             ("CompliancePeriodQuarter", CompliancePeriodQuarterRequired),

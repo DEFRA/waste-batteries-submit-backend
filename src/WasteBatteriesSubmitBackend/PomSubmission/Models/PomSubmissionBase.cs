@@ -14,6 +14,7 @@ public abstract record PomSubmissionBase
 
     public string MemberName { get; init; } = string.Empty;
 
+    // Required. Any non-whitespace text is stored as supplied. There is no pattern check.
     public string MemberBprn { get; init; } = string.Empty;
 
     public string SchemeMembershipRef { get; init; } = string.Empty;

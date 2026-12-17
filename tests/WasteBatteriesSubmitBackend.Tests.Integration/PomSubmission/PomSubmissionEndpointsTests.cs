@@ -127,10 +127,6 @@ public partial class PomSubmissionEndpointsTests(PomSubmissionApiFixture fixture
             .Replace(PomSubmissionApiFixture.SchemeOrgId, schemeOrgId, StringComparison.Ordinal)
             .Replace(PomSubmissionApiFixture.MemberOrgId, memberOrgId, StringComparison.Ordinal)
             .Replace(
-                $"BPRN-EA-{SamplePomSubmission.CompliancePeriodYear}-",
-                $"BPRN-EA-{year}-",
-                StringComparison.Ordinal)
-            .Replace(
                 $"\"compliancePeriodYear\": {SamplePomSubmission.CompliancePeriodYear}",
                 $"\"compliancePeriodYear\": {year}",
                 StringComparison.Ordinal)

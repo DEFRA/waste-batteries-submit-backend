@@ -50,7 +50,7 @@ The `requestIndex`, `id` (the submission just saved), `schemeOrgId`, `memberOrgI
   "schemeOrgId": "674a1b2c3d4e5f6789012345",
   "memberOrgId": "674a1b2c3d4e5f6789012346",
   "memberName": "Northwind Batteries Ltd",
-  "memberBprn": "BPRN-EA-2026-000123",
+  "memberBprn": "BPRN01193",
   "schemeMembershipRef": "SCH-00417",
   "compliancePeriodYear": 2026,
   "compliancePeriodQuarter": "Quarter 2",

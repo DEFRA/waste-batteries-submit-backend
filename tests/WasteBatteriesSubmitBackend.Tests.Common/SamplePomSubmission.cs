@@ -13,7 +13,7 @@ public static class SamplePomSubmission
 
     public const string MemberName = "Northwind Batteries Ltd";
 
-    public const string MemberBprn = "BPRN-EA-2026-000123";
+    public const string MemberBprn = "BPRN01193";
 
     public const string SchemeMembershipRef = "SCH-00417";
 
