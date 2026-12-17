@@ -84,13 +84,13 @@ public static class ServiceCollectionExtensions
         if (preview.IsDevelopment)
         {
             authentication.AddScheme<AuthenticationSchemeOptions, DevelopmentServiceAuthHandler>(
-                ServiceAuthDefaults.Scheme,
+                AuthSchemes.Service,
                 _ => { });
         }
         else
         {
             // The signing-key document is on the public STS host, so this backchannel uses the CDP proxy.
-            authentication.AddJwtBearer(ServiceAuthDefaults.Scheme, _ => { });
+            authentication.AddJwtBearer(AuthSchemes.Service, _ => { });
             services.AddSingleton<IConfigureOptions<JwtBearerOptions>, ServiceJwtBearerConfigurer>();
         }
 
@@ -134,7 +134,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IAuthorizationHandler, AllowedServiceHandler>();
         services.AddSingleton<IAuthorizationHandler, DefraIdAuthorizationHandler>();
-        services.AddSingleton<IAuthorizationHandler, EntraWriteAuthorizationHandler>();
+        services.AddSingleton<IAuthorizationHandler, EntraScopeAuthorizationHandler>();
 
         // The middleware authenticates the default scheme before authorization. That has to be
         // the selector, or the Defra ID handler also validates every Entra and service token.
@@ -146,8 +146,8 @@ public static class ServiceCollectionExtensions
             options.DefaultForbidScheme = AuthSchemes.Selector;
         });
 
-        // Defra ID users are the default and the fallback. A new route refuses an Entra token
-        // and a service token until it opts in.
+        // Defra ID is the default and the fallback. A route names another policy to allow
+        // anyone else. A new route refuses an Entra token and a service token.
         var defraId = new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
             .AddRequirements(new DefraIdRequirement())
@@ -155,20 +155,25 @@ public static class ServiceCollectionExtensions
         services.AddAuthorizationBuilder()
             .SetDefaultPolicy(defraId)
             .SetFallbackPolicy(defraId)
-            .AddPolicy(ServiceAuthDefaults.Policy, policy =>
+            .AddPolicy(AuthPolicies.DefraId, defraId)
+            // Defra ID, the obligations service token, or Entra with Submissions.Read.
+            .AddPolicy(AuthPolicies.DefraIdOrServiceOrEntraRead, policy =>
             {
                 policy.AddAuthenticationSchemes(AuthSchemes.Selector);
                 policy.RequireAuthenticatedUser();
                 policy.AddRequirements(
                     new AllowedServiceRequirement(),
-                    new DefraIdRequirement(allowService: true));
+                    new DefraIdRequirement(allowService: true, allowEntra: true),
+                    new EntraScopeRequirement(EntraConfig.ReadScope));
             })
-            // Upsert. Defra ID or an Entra caller with Submissions.Write. A service token fails.
-            .AddPolicy(AuthPolicies.Entra, policy =>
+            // Defra ID, or Entra with Submissions.Write. DefraIdRequirement refuses a service token.
+            .AddPolicy(AuthPolicies.DefraIdOrEntraWrite, policy =>
             {
                 policy.AddAuthenticationSchemes(AuthSchemes.Selector);
                 policy.RequireAuthenticatedUser();
-                policy.AddRequirements(new EntraWriteRequirement());
+                policy.AddRequirements(
+                    new DefraIdRequirement(allowEntra: true),
+                    new EntraScopeRequirement(EntraConfig.WriteScope));
             });
 
         return services;
@@ -207,7 +212,7 @@ internal sealed class ServiceJwtBearerConfigurer(
 
     public void Configure(string? name, JwtBearerOptions options)
     {
-        if (!string.Equals(name, ServiceAuthDefaults.Scheme, StringComparison.Ordinal))
+        if (!string.Equals(name, AuthSchemes.Service, StringComparison.Ordinal))
         {
             return;
         }

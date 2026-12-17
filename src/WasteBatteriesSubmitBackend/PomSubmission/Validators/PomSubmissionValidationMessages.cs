@@ -9,6 +9,9 @@ public static class PomSubmissionValidationMessages
 
     public const string CompliancePeriodYearRange = "compliancePeriodYear must be a calendar year.";
 
+    public const string CompliancePeriodQuarterFormat =
+        "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.";
+
     public const string CompliancePeriodYearsRange = "compliancePeriodYears must be a calendar year.";
 
     public const string TonnesFormat = "tonnes must be a string decimal with exactly 3 digits after the decimal point.";

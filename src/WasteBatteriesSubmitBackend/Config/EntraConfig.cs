@@ -11,8 +11,10 @@ public sealed class EntraConfig
 
     public const string UserIdClaim = "oid";
 
-    // Delegated scope on an Entra access token. An ID token has no scp and is refused.
+    // Delegated scopes on an Entra access token. An ID token has no scp and is refused.
     public const string WriteScope = "Submissions.Write";
+
+    public const string ReadScope = "Submissions.Read";
 
     public const string DefaultRequiredRole = "admin";
 
@@ -61,6 +63,7 @@ public sealed class EntraConfig
             Add(audiences, clientId);
             Add(audiences, "api://" + clientId);
             Add(audiences, "api://" + clientId + "/" + WriteScope);
+            Add(audiences, "api://" + clientId + "/" + ReadScope);
         }
 
         return audiences;

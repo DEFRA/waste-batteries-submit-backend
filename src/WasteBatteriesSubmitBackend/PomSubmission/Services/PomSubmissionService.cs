@@ -74,10 +74,11 @@ public partial class PomSubmissionService(
         }
     }
 
-    // The current-submission key can be read only when these fields are present.
+    // The current-submission key can be read only when the scheme, member and year are present
+    // and the quarter is Quarter 1, Quarter 2, Quarter 3 or Quarter 4.
     private static bool CanLookUpCurrentSubmission(PomSubmissionRequest request) =>
         !string.IsNullOrWhiteSpace(request.SchemeOrgId)
         && !string.IsNullOrWhiteSpace(request.MemberOrgId)
         && CalendarYear.Contains(request.CompliancePeriodYear)
-        && !string.IsNullOrWhiteSpace(request.CompliancePeriodQuarter);
+        && PomSubmissionBase.Quarters.Contains(request.CompliancePeriodQuarter, StringComparer.Ordinal);
 }

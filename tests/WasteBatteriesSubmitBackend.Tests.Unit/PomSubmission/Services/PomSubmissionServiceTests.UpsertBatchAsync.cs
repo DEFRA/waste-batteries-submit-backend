@@ -436,11 +436,44 @@ public partial class PomSubmissionServiceTests
             Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task UpsertBatchAsync_WhenTheQuarterIsNotAComplianceQuarter_DoesNotTreatTheItemsAsRepeated()
+    {
+        // Arrange
+        var repository = Substitute.For<IPomSubmissionRepository>();
+        var logger = new CapturingLogger<PomSubmissionService>();
+        var service = Service(repository, logger);
+        var request = ValidRequest() with { CompliancePeriodQuarter = "Q1" };
+
+        // Act
+        Task<IReadOnlyList<PomSubmissionUpsertResult>> Act() =>
+            service.UpsertBatchAsync([request, request], TestContext.Current.CancellationToken);
+
+        // Assert
+        var exception = await Assert.ThrowsAsync<ValidationException>(Act);
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "[0].CompliancePeriodQuarter"
+                && error.ErrorMessage == "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.");
+        Assert.Contains(
+            exception.Errors,
+            error => error.PropertyName == "[1].CompliancePeriodQuarter"
+                && error.ErrorMessage == "compliancePeriodQuarter must be Quarter 1, Quarter 2, Quarter 3 or Quarter 4.");
+        Assert.DoesNotContain(
+            exception.Errors,
+            error => error.ErrorMessage.Contains("repeats", StringComparison.Ordinal));
+        await repository.DidNotReceive().FindCurrentAsync(
+            Arg.Any<IReadOnlyCollection<PomSubmissionKey>>(),
+            Arg.Any<CancellationToken>());
+        Assert.Empty(logger.Entries);
+    }
+
     [Theory]
     [InlineData("   ", SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
     [InlineData(SamplePomSubmission.SchemeOrgId, "   ", SamplePomSubmission.CompliancePeriodYear, SamplePomSubmission.CompliancePeriodQuarter)]
     [InlineData(SamplePomSubmission.SchemeOrgId, SamplePomSubmission.MemberOrgId, 0, SamplePomSubmission.CompliancePeriodQuarter)]
     [InlineData(SamplePomSubmission.SchemeOrgId, SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, "   ")]
+    [InlineData(SamplePomSubmission.SchemeOrgId, SamplePomSubmission.MemberOrgId, SamplePomSubmission.CompliancePeriodYear, "Q1")]
     public async Task UpsertBatchAsync_WhenTheKeyIsNotWellFormed_DoesNotLookItUp(
         string schemeOrgId,
         string memberOrgId,

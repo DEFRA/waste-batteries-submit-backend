@@ -23,11 +23,11 @@ public sealed class DevelopmentServiceAuthHandler(
 
         var identity = new ClaimsIdentity(
             [new Claim("sub", config.AllowedService)],
-            ServiceAuthDefaults.Scheme,
+            AuthSchemes.Service,
             "sub",
             ClaimTypes.Role);
         var principal = new ClaimsPrincipal(identity);
-        var ticket = new AuthenticationTicket(principal, ServiceAuthDefaults.Scheme);
+        var ticket = new AuthenticationTicket(principal, AuthSchemes.Service);
         return Task.FromResult(AuthenticateResult.Success(ticket));
     }
 }

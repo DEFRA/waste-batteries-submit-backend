@@ -16,7 +16,7 @@ internal static class BearerSchemeSelector
     {
         if (DevelopmentServiceToken.Matches(authorization, developmentServiceToken ?? string.Empty))
         {
-            return ServiceAuthDefaults.Scheme;
+            return AuthSchemes.Service;
         }
 
         var token = Read(authorization);
@@ -33,7 +33,7 @@ internal static class BearerSchemeSelector
         if (!string.IsNullOrWhiteSpace(serviceIssuer)
             && string.Equals(Normalize(token.Issuer), Normalize(serviceIssuer), StringComparison.OrdinalIgnoreCase))
         {
-            return ServiceAuthDefaults.Scheme;
+            return AuthSchemes.Service;
         }
 
         return AuthSchemes.DefraId;

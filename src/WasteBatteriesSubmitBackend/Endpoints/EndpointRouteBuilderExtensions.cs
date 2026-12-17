@@ -10,8 +10,8 @@ public static class EndpointRouteBuilderExtensions
 {
     public static IEndpointRouteBuilder MapApiEndpoints(this IEndpointRouteBuilder app)
     {
-        // Each POM route sets its own policy. A group policy would combine with the
-        // upsert Entra opt-in and refuse that caller.
+        // Each POM route names its own policy. A group policy is added to the route
+        // policy, and both have to pass, so it would refuse callers the route allows.
         app.MapPomSubmissionEndpoints();
 
         // TEMPORARY: Remove before deploying

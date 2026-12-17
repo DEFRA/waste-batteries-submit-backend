@@ -28,7 +28,7 @@ public class AllowedServiceHandlerTests
     {
         var context = Context(new ClaimsIdentity(
             [new Claim("sub", "arn:aws:iam::1:role/waste-batteries-obligations-be")],
-            ServiceAuthDefaults.Scheme,
+            AuthSchemes.Service,
             "sub",
             ClaimTypes.Role));
 
@@ -42,7 +42,7 @@ public class AllowedServiceHandlerTests
     {
         var context = Context(new ClaimsIdentity(
             [new Claim("sub", "arn:aws:iam::1:role/waste-batteries-submit-backend")],
-            ServiceAuthDefaults.Scheme,
+            AuthSchemes.Service,
             "sub",
             ClaimTypes.Role));
 
