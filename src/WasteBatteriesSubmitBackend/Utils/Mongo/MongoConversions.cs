@@ -4,7 +4,7 @@ namespace WasteBatteriesSubmitBackend.Utils.Mongo;
 
 public static class MongoConventions
 {
-    private static readonly object s_gate = new();
+    private static readonly Lock s_gate = new();
     private static volatile bool s_registered;
 
     public static void Register()

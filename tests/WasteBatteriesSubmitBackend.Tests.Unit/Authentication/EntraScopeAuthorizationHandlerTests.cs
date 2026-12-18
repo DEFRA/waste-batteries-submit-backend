@@ -85,7 +85,7 @@ public class EntraScopeAuthorizationHandlerTests
         return context.HasSucceeded;
     }
 
-    private static IOptionsMonitor<EntraConfig> Options(EntraConfig config) => new FixedEntraOptions(config);
+    private static FixedEntraOptions Options(EntraConfig config) => new FixedEntraOptions(config);
 
     private sealed class FixedEntraOptions(EntraConfig value) : IOptionsMonitor<EntraConfig>
     {

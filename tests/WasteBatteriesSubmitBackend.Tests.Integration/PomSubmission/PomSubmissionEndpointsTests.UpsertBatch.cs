@@ -590,7 +590,7 @@ public partial class PomSubmissionEndpointsTests
     {
         var log = AssertOneNewBatchLog(message, countBefore);
         Assert.Equal(LogLevel.Information, log.Level);
-        Assert.Equal(6, log.EventId.Id);
+        Assert.Equal(8, log.EventId.Id);
     }
 
     private static string BatchBody(params string[] submissions) =>

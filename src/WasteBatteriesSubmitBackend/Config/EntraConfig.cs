@@ -18,6 +18,8 @@ public sealed class EntraConfig
 
     public const string DefaultRequiredRole = "admin";
 
+    private const string ApiAudiencePrefix = "api://";
+
     public string MetadataAddress { get; init; } = string.Empty;
 
     // aud the admin panel's access token carries. On CDP this is the Application ID URI.
@@ -61,9 +63,9 @@ public sealed class EntraConfig
         if (!string.IsNullOrWhiteSpace(clientId))
         {
             Add(audiences, clientId);
-            Add(audiences, "api://" + clientId);
-            Add(audiences, "api://" + clientId + "/" + WriteScope);
-            Add(audiences, "api://" + clientId + "/" + ReadScope);
+            Add(audiences, ApiAudiencePrefix + clientId);
+            Add(audiences, ApiAudiencePrefix + clientId + "/" + WriteScope);
+            Add(audiences, ApiAudiencePrefix + clientId + "/" + ReadScope);
         }
 
         return audiences;
@@ -72,10 +74,9 @@ public sealed class EntraConfig
     public string? ClientId()
     {
         var audience = Audience.Trim();
-        const string prefix = "api://";
-        if (audience.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        if (audience.StartsWith(ApiAudiencePrefix, StringComparison.OrdinalIgnoreCase))
         {
-            audience = audience[prefix.Length..];
+            audience = audience[ApiAudiencePrefix.Length..];
         }
 
         var slash = audience.IndexOf('/', StringComparison.Ordinal);

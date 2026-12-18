@@ -4,11 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using NSubstitute;
-using WasteBatteriesSubmitBackend.Example.Repositories;
 
 namespace WasteBatteriesSubmitBackend.Tests.Integration.Utils.Logging;
 
@@ -81,11 +77,6 @@ public partial class ProblemDetailsTraceIdTests
             builder.UseSetting("ServiceAuth:Issuer", "https://issuer.test");
             builder.UseSetting("ServiceAuth:OidcUrl", "https://issuer.test/.well-known/openid-configuration");
             builder.ConfigureTestAuthentication();
-            builder.ConfigureServices(services =>
-            {
-                services.RemoveAll<IExampleRepository>();
-                services.AddSingleton(Substitute.For<IExampleRepository>());
-            });
         }
     }
 }
