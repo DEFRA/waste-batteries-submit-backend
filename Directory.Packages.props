@@ -25,7 +25,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!--
-      4.x requires AWSSDK.Core 4, and MongoDB.Driver.Authentication.AWS 3.14.1
+      4.x requires AWSSDK.Core 4, and MongoDB.Driver.Authentication.AWS 3.14.2
       requires AWSSDK.SecurityToken 3.7, which only allows Core 3.x (NU1608).
       AWS SDK v4 support is in the MongoDB driver 4.0 line, which is not released.
       3.7.502.61 is the newest 3.x release. The upper bound keeps 4.x off the Updates tab.
@@ -34,7 +34,7 @@
     <PackageVersion Include="Elastic.CommonSchema.Serilog" Version="9.0.0" />
     <PackageVersion Include="Elastic.Serilog.Enrichers.Web" Version="9.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="JsonSchema.Net" Version="9.7.1" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
     <!--
       MongoDB.Bson is not listed. The driver requires the same Bson release.
       A central pin below that release is a downgrade (NU1109). The package
@@ -44,8 +44,8 @@
       pair: update them together, because AspNetCore requires the same
       Settings.Configuration major.
     -->
-    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
-    <PackageVersion Include="MongoDB.Driver.Authentication.AWS" Version="3.14.1" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.2" />
+    <PackageVersion Include="MongoDB.Driver.Authentication.AWS" Version="3.14.2" />
     <PackageVersion Include="NSubstitute" Version="6.2.0" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Enrichers.ClientInfo" Version="3.0.0" />
@@ -107,5 +107,33 @@
     <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="System.Text.Encodings.Web" Version="11.0.1" />
     <PackageVersion Include="System.IO.Pipelines" Version="11.0.1" />
+    <!--
+      JwtBearer 10.0.16 accepts Microsoft.IdentityModel 8.19.2 or later.
+      8.25.0 is the newest 8.x release. Pin the family together so restore
+      does not stay on the minimum.
+      Parents bring Microsoft.Extensions 11.0.0. 11.0.1 is the patch on that line.
+      These are transitive. Pinning them here does not add a PackageReference.
+    -->
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Primitives" Version="11.0.1" />
+    <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.IdentityModel.Abstractions" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Logging" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
+    <PackageVersion Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
   </ItemGroup>
 </Project>
